@@ -309,8 +309,21 @@ func newDupView(res *audit.Result) *dupView {
 	}
 	for _, g := range res.Duplicates {
 		gv := dupGroupView{Similarity: g.Similarity}
+		seen := map[string]bool{}
+		clash := false
 		for _, u := range g.Pages {
-			gv.Paths = append(gv.Paths, pagePath(u))
+			p := pagePath(u)
+			clash = clash || seen[p]
+			seen[p] = true
+			gv.Paths = append(gv.Paths, p)
+		}
+		// The http and https copies of one page share their path: leadeur.eu
+		// (2026-11-30) showed "/ · /". Then the whole address says which is which.
+		if clash {
+			gv.Paths = gv.Paths[:0]
+			for _, u := range g.Pages {
+				gv.Paths = append(gv.Paths, u)
+			}
 		}
 		v.Groups = append(v.Groups, gv)
 	}

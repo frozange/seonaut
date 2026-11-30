@@ -180,3 +180,21 @@ func TestUnderscoreURLQueryNoIssues(t *testing.T) {
 		t.Errorf("a query parameter must not be reported")
 	}
 }
+
+// leadeur.eu, 2026-11-30: fonts served without Content-Type, and missing fonts
+// answered by the 404 HTML page, are not page URLs.
+func TestUnderscoreURLAssetWithoutTypeNoIssues(t *testing.T) {
+	r := page.NewUnderscoreURLReporter()
+	u, _ := url.Parse("https://leadeur.eu/wp-content/plugins/js_composer/assets/fa-brands-400.woff2")
+	if r.Callback(&models.PageReport{URL: u.String(), ParsedURL: u, StatusCode: 200}, &html.Node{}, &http.Header{}) {
+		t.Errorf("a font without Content-Type must not be reported")
+	}
+	u, _ = url.Parse("https://leadeur.eu/wp-content/plugins/cl_testimonial/css/fonts/slick.eot")
+	if r.Callback(&models.PageReport{URL: u.String(), ParsedURL: u, StatusCode: 404, MediaType: "text/html"}, &html.Node{}, &http.Header{}) {
+		t.Errorf("a 404 answer must not be reported")
+	}
+	u, _ = url.Parse("https://example.com/my_page/")
+	if !r.Callback(&models.PageReport{URL: u.String(), ParsedURL: u, StatusCode: 200, MediaType: "text/html"}, &html.Node{}, &http.Header{}) {
+		t.Errorf("a page URL with an underscore must still be reported")
+	}
+}

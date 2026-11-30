@@ -3,6 +3,30 @@
 Fork de [StJudeWasHere/seonaut](https://github.com/StJudeWasHere/seonaut), servi sur
 `seo.lafactory.com`. Ce journal ne couvre que les ajouts du fork.
 
+## 1.12.12 - 2026-11-30
+
+Faux constats relevés sur l'audit de leadeur.eu et vérifiés sur le site :
+
+- **« Contenu dupliqué » sur des fichiers introuvables** : les 40 polices
+  manquantes renvoyaient toutes la même page 404, comptée comme contenu en
+  double. Le contrôle ne compare plus que les réponses 2xx (`body.go`). Requête
+  vérifiée sur MariaDB.
+- **« Éléments <title> en double » entre http et https** : le site répondait
+  sur les deux, chaque page « partageait » son titre avec sa copie http et l'IA
+  conseillait de réécrire des titres déjà distincts. Les deux copies comptent
+  pour une page (`title.go`) ; elles restent signalées sous « Pages en HTTP ».
+- **« URL contenant des tirets bas » sur des polices** : les .woff2 servis sans
+  Content-Type et les 404 renvoyées en HTML passaient le filtre. Un fichier sans
+  type est jugé à son extension, une réponse 4xx n'est pas une page (`url.go`).
+  Test : `TestUnderscoreURLAssetWithoutTypeNoIssues`.
+- **« / · / » dans les pages en double** : quand deux pages d'un groupe ont le
+  même chemin (http et https), le rapport affiche l'adresse complète. Test :
+  `TestDuplicateGroupShowsSchemeWhenPathsClash`.
+- **« Aucun nom de client sur l'accueil »** alors que l'accueil montre quatorze
+  logos de clients, nommés dans leur texte alt : l'IA reçoit désormais le texte
+  alt des images sous la forme `[image: …]`. Les mesures (doublons, texte
+  court) gardent le texte seul. Test : `TestExtractTextWithAltsNamesLogos`.
+
 ## 1.12.11 - 2026-11-27
 
 - **Un audit par jour pour un membre** (Francis : « Hors admin ou toi un seul

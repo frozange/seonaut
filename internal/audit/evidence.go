@@ -196,7 +196,7 @@ func PageText(ctx context.Context, client *http.Client, userAgent, pageURL strin
 		return nil, err
 	}
 	pc := &PageContent{}
-	pc.Text, pc.Headings = extractText(doc)
+	pc.Text, pc.Headings = extractTextWithAlts(doc)
 	pc.Text = firstWords(pc.Text, maxWords)
 	pc.Footer, pc.Actions, pc.Contacts = extractChrome(doc)
 	pc.Forms = extractForms(doc)
@@ -382,7 +382,16 @@ var skipText = map[string]bool{
 	"nav": true, "header": true, "footer": true, "form": true, "iframe": true, "head": true,
 }
 
-func extractText(doc *html.Node) (string, []string) {
+func extractText(doc *html.Node) (string, []string) { return extract(doc, false) }
+
+// extractTextWithAlts adds the text of each described image as "[image: alt]".
+// The AI reads only text: on leadeur.eu (2026-11-30) it wrote that no client
+// was named on the home page, which shows fourteen client logos, each with its
+// name in the alt text. Kept out of extractText, whose words feed the
+// duplicate and short text measures.
+func extractTextWithAlts(doc *html.Node) (string, []string) { return extract(doc, true) }
+
+func extract(doc *html.Node, alts bool) (string, []string) {
 	var b strings.Builder
 	var headings []string
 	var walk func(n *html.Node)
@@ -395,6 +404,11 @@ func extractText(doc *html.Node) (string, []string) {
 				t := strings.Join(strings.Fields(nodeText(n)), " ")
 				if t != "" && len(headings) < 40 {
 					headings = append(headings, strings.ToUpper(n.Data)+" "+t)
+				}
+			}
+			if alts && n.Data == "img" {
+				if a := strings.Join(strings.Fields(attr(n, "alt")), " "); a != "" {
+					b.WriteString("[image: " + a + "] ")
 				}
 			}
 		}

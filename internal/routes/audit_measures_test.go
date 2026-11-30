@@ -284,3 +284,18 @@ func TestNoPriceAdvice(t *testing.T) {
 		t.Error("non-price sentence lost")
 	}
 }
+
+// leadeur.eu, 2026-11-30: the http and https copies of a page were shown as "/ · /".
+func TestDuplicateGroupShowsSchemeWhenPathsClash(t *testing.T) {
+	res := &audit.Result{Measured: true, Duplicates: []audit.DuplicateGroup{
+		{Pages: []string{"http://leadeur.eu/", "https://leadeur.eu/"}, Similarity: 100},
+		{Pages: []string{"https://ex.com/a", "https://ex.com/b"}, Similarity: 93},
+	}}
+	v := newDupView(res)
+	if got := strings.Join(v.Groups[0].Paths, " "); got != "http://leadeur.eu/ https://leadeur.eu/" {
+		t.Errorf("clashing paths: %q", got)
+	}
+	if got := strings.Join(v.Groups[1].Paths, " "); got != "/a /b" {
+		t.Errorf("distinct paths: %q", got)
+	}
+}

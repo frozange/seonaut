@@ -15,9 +15,14 @@ func (sr *SqlReporter) DuplicatedContent(c *models.Crawl) *models.MultipageIssue
 			SELECT body_hash
 			FROM pagereports
 			WHERE crawl_id = ? AND media_type = "text/html" AND body_hash <> ""
+			AND status_code >= 200 AND status_code < 300
 			GROUP BY body_hash
 			HAVING COUNT(*) > 1
-		) AND crawl_id = ? AND media_type = "text/html" AND body_hash <> ""`
+		) AND crawl_id = ? AND media_type = "text/html" AND body_hash <> ""
+		AND status_code >= 200 AND status_code < 300`
+	// Error pages share one body: on leadeur.eu (2026-11-30) the 40 missing
+	// font files all served the same 404 page and came out as "duplicate
+	// content". They are already reported as 4xx.
 
 	return &models.MultipageIssueReporter{
 		Pstream:   sr.pageReportsQuery(query, c.Id, c.Id),

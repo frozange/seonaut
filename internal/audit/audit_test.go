@@ -119,6 +119,20 @@ func TestExtractTextSkipsChrome(t *testing.T) {
 	}
 }
 
+// leadeur.eu, 2026-11-30: the client logos name the clients in their alt text
+// only. The AI text carries them; the measured text does not.
+func TestExtractTextWithAltsNamesLogos(t *testing.T) {
+	doc, _ := html.Parse(strings.NewReader(`<html><body><main><h2>Our clients</h2>
+		<img src="a.png" alt="Club de Madrid Logo"><img src="b.png" alt=""><img src="c.png"></main></body></html>`))
+	text, _ := extractTextWithAlts(doc)
+	if text != "Our clients [image: Club de Madrid Logo]" {
+		t.Errorf("with alts = %q", text)
+	}
+	if text, _ := extractText(doc); text != "Our clients" {
+		t.Errorf("without alts = %q", text)
+	}
+}
+
 func TestTechnicalScore(t *testing.T) {
 	if s := TechnicalScore(nil, 100); s != 10 {
 		t.Errorf("no issue: %v", s)
