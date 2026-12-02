@@ -3,6 +3,17 @@
 Fork de [StJudeWasHere/seonaut](https://github.com/StJudeWasHere/seonaut), servi sur
 `seo.lafactory.com`. Ce journal ne couvre que les ajouts du fork.
 
+## 1.12.13 - 2026-12-02
+
+- **Pages de compte à la charte LaFactory** : `/signin` et `/signup` gardaient
+  le gabarit d'origine de SEOnaut (fond clair, Fira Code, logo et pied de page
+  SEOnaut, polices cassées par un chemin `C:/Program Files/Git/`). Elles prennent
+  maintenant l'en-tête et le pied de page du formulaire d'audit (`audit_head`,
+  `audit_foot`) et des styles propres (`credentials_style.html`) ; le gabarit
+  `head_creadentials.html` disparaît. Les textes de ces pages ne nomment plus
+  SEOnaut. Test : `TestCredentialFormsPostToTheirOwnRoute` vérifie la charte et
+  l'absence du nom.
+
 ## 1.12.12 - 2026-11-30
 
 Faux constats relevés sur l'audit de leadeur.eu et vérifiés sur le site :

@@ -23,7 +23,7 @@ CANCEL: Annuler
 # =============================================
 SIGN_IN: Connectez-vous à votre compte
 SIGIN_ERROR: L'adresse e-mail ou le mot de passe n'est pas valide.
-NEW_USER: Nouveau sur SEOnaut ?
+NEW_USER: Pas encore de compte ?
 NEW_USER_SIGNUP: Inscrivez-vous
 SIGNIN_MESSAGE: Bon retour parmi nous ! Connectez-vous pour accéder à des rapports détaillés et découvrir comment améliorer l'explorabilité de votre site et votre positionnement.
 
@@ -31,10 +31,10 @@ SIGNIN_MESSAGE: Bon retour parmi nous ! Connectez-vous pour accéder à des rapp
 # CONTEXT: Sign up page
 # =============================================
 SIGN_UP: Inscription
-CREATE_ACCOUNT: Créez votre compte SEOnaut
+CREATE_ACCOUNT: Créez votre compte
 HAVE_ACCOUNT: Vous avez déjà un compte ?
 SIGNIN_LINK: Se connecter
-SIGNUP_MESSAGE: SEOnaut analyse votre site à la recherche d'erreurs, hiérarchise les corrections selon leur impact et vous recommande des actions pour gagner en visibilité. Inscrivez-vous pour commencer à optimiser votre site !
+SIGNUP_MESSAGE: LaFactory analyse votre site à la recherche d'erreurs, hiérarchise les corrections selon leur impact et vous recommande des actions pour gagner en visibilité. Inscrivez-vous pour commencer à optimiser votre site !
 
 # =============================================
 # CONTEXT: Edit user account page

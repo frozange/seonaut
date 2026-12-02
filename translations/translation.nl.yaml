@@ -23,7 +23,7 @@ CANCEL: Annuleren
 # =============================================
 SIGN_IN: Inloggen op je account
 SIGIN_ERROR: Het e-mailadres of wachtwoord is niet geldig.
-NEW_USER: Nieuw bij SEOnaut?
+NEW_USER: Nieuw bij LaFactory?
 NEW_USER_SIGNUP: Registreren
 SIGNIN_MESSAGE: Welkom terug! Log in om gedetailleerde rapporten te bekijken en kansen te ontdekken om de crawlbaarheid van je website te verbeteren en je positie in de zoekresultaten te verhogen.
 
@@ -31,10 +31,10 @@ SIGNIN_MESSAGE: Welkom terug! Log in om gedetailleerde rapporten te bekijken en 
 # CONTEXT: Sign up page
 # =============================================
 SIGN_UP: Registreren
-CREATE_ACCOUNT: Maak je SEOnaut-account aan
+CREATE_ACCOUNT: Maak je LaFactory-account aan
 HAVE_ACCOUNT: Heb je al een account?
 SIGNIN_LINK: Inloggen
-SIGNUP_MESSAGE: Met SEOnaut kun je je site scannen op problemen, oplossingen prioriteren op basis van impact en aanbevelingen krijgen om je online zichtbaarheid te verbeteren. Registreer je om je website te optimaliseren!
+SIGNUP_MESSAGE: Met LaFactory kun je je site scannen op problemen, oplossingen prioriteren op basis van impact en aanbevelingen krijgen om je online zichtbaarheid te verbeteren. Registreer je om je website te optimaliseren!
 
 # =============================================
 # CONTEXT: Edit user account page

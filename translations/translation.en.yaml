@@ -23,7 +23,7 @@ CANCEL: Cancel
 # =============================================
 SIGN_IN: Sign in to your account
 SIGIN_ERROR: The email address or password is not valid.
-NEW_USER: New to SEOnaut?
+NEW_USER: No account yet?
 NEW_USER_SIGNUP: Sign up
 SIGNIN_MESSAGE: Welcome back! Sign in to access detailed reports and uncover opportunities to improve your website's crawlability and boost your rankings.
 
@@ -31,10 +31,10 @@ SIGNIN_MESSAGE: Welcome back! Sign in to access detailed reports and uncover opp
 # CONTEXT: Sign up page
 # =============================================
 SIGN_UP: Sign Up
-CREATE_ACCOUNT: Create your SEOnaut account
+CREATE_ACCOUNT: Create your account
 HAVE_ACCOUNT: Already have an account?
 SIGNIN_LINK: Sign in
-SIGNUP_MESSAGE: SEOnaut allows you to scan your site for issues, prioritize fixes by impact, and provide recommendations to enhance your online visibility. Sign up to start optimizing your website!
+SIGNUP_MESSAGE: LaFactory allows you to scan your site for issues, prioritize fixes by impact, and provide recommendations to enhance your online visibility. Sign up to start optimizing your website!
 
 # =============================================
 # CONTEXT: Edit user account page

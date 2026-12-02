@@ -95,6 +95,12 @@ func TestCredentialFormsPostToTheirOwnRoute(t *testing.T) {
 		if !strings.Contains(out, `</html>`) {
 			t.Errorf("%s did not render completely", tpl)
 		}
+		if !strings.Contains(out, "--lf-bg") || !strings.Contains(out, `class="cred"`) {
+			t.Errorf("%s must wear the LaFactory charte", tpl)
+		}
+		if strings.Contains(out, "/resources/style.css") || strings.Contains(out, "SEOnaut") {
+			t.Errorf("%s still shows the stock SEOnaut look or name", tpl)
+		}
 	}
 	out := render(t, services.RendererConfig{}, "signin", &credentialsView{})
 	if strings.Contains(out, "cf-turnstile") || strings.Contains(out, "challenges.cloudflare.com") {

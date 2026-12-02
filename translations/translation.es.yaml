@@ -23,7 +23,7 @@ CANCEL: Cancelar
 # =============================================
 SIGN_IN: Inicia sesión en tu cuenta
 SIGIN_ERROR: El correo electrónico o la contraseña no son válidos.
-NEW_USER: ¿Nuevo en SEOnaut?
+NEW_USER: ¿Nuevo en LaFactory?
 NEW_USER_SIGNUP: Regístrate
 SIGNIN_MESSAGE: ¡Bienvenido de nuevo! Inicia sesión para acceder a informes detallados y descubrir oportunidades para mejorar la capacidad de rastreo de tu sitio web y potenciar tus rankings.
 
@@ -31,10 +31,10 @@ SIGNIN_MESSAGE: ¡Bienvenido de nuevo! Inicia sesión para acceder a informes de
 # CONTEXT: Sign up page
 # =============================================
 SIGN_UP: Regístrate
-CREATE_ACCOUNT: Crea tu cuenta de SEOnaut
+CREATE_ACCOUNT: Crea tu cuenta de LaFactory
 HAVE_ACCOUNT: ¿Ya tienes una cuenta?
 SIGNIN_LINK: Iniciar sesión
-SIGNUP_MESSAGE: SEOnaut te permite escanear tu sitio en busca de problemas, priorizar las correcciones por impacto y ofrecer recomendaciones para mejorar tu visibilidad en línea. ¡Regístrate para empezar a optimizar tu sitio web!
+SIGNUP_MESSAGE: LaFactory te permite escanear tu sitio en busca de problemas, priorizar las correcciones por impacto y ofrecer recomendaciones para mejorar tu visibilidad en línea. ¡Regístrate para empezar a optimizar tu sitio web!
 
 # =============================================
 # CONTEXT: Edit user account page

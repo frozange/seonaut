@@ -1,44 +1,29 @@
-{{ template "head_credentials" . }}
-
-<div class="panel">
-	<div class="box borderless">
-		<div class="col col-main">
-			<div class="content">
-
-				<div id="header">
-					<span class="logo"><a href="/signin">SEOnaut</a></span>
+{{ template "audit_head" . }}
+{{ template "credentials_style" . }}
+<main class="wrap">
+	<div class="cred">
+		<div class="panel">
+			<h1>{{ trans "CREATE_ACCOUNT" }}</h1>
+			<form method="POST" action="/signup">
+				<div>
+					<label for="email">{{ trans "EMAIL_LABEL" }}</label>
+					<input type="email" id="email" name="email" value="{{ .Data.Email }}" required autofocus>
 				</div>
-
-				<div class="form-container">
-					<div class="content">
-						<h1>{{ trans "CREATE_ACCOUNT" }}</h1>
-						<form method="POST" action="/signup">
-							<label for="email">{{ trans "EMAIL_LABEL" }}</label>
-							<input type="email" name="email" value="{{ .Data.Email }}" required autofocus>
-							<label for="password">{{ trans "PASSWORD_LABEL" }}</label>
-							<input type="password" name="password" required>
-							{{ with turnstile_site_key }}<div class="cf-turnstile" data-sitekey="{{ . }}" data-callback="lfTurnstileReady" data-expired-callback="lfTurnstileExpired"></div>{{ end }}
-							<input type="submit" value="{{ trans "SIGN_UP" }}">
-						</form>
-
-						{{ if .Data.Error }}
-							<p class="error">{{ trans .Data.ErrorMessage }}</p>
-						{{ end }}
-					</div>
-
-					<div class="box-footer">
-						<div class="content">
-							{{ trans "HAVE_ACCOUNT" }} <a href="/signin">{{ trans "SIGNIN_LINK" }}</a>
-						</div>
-					</div>
+				<div>
+					<label for="password">{{ trans "PASSWORD_LABEL" }}</label>
+					<input type="password" id="password" name="password" required>
 				</div>
+				{{ with turnstile_site_key }}<div class="cf-turnstile" data-sitekey="{{ . }}" data-theme="dark" data-callback="lfTurnstileReady" data-expired-callback="lfTurnstileExpired"></div>{{ end }}
+				<div><input class="btn" type="submit" value="{{ trans "SIGN_UP" }}"></div>
+			</form>
 
-				<div class="credentials-text">
-					<small>{{ trans "SIGNUP_MESSAGE" }}</small>
-				</div>
-			</div>
+			{{ if .Data.Error }}
+				<p class="error">{{ trans .Data.ErrorMessage }}</p>
+			{{ end }}
+
+			<p class="switch small">{{ trans "HAVE_ACCOUNT" }} <a href="/signin">{{ trans "SIGNIN_LINK" }}</a></p>
 		</div>
 	</div>
-</div>
-
-{{ template "footer" . }}
+	<p class="cred-text small">{{ trans "SIGNUP_MESSAGE" }}</p>
+</main>
+{{ template "audit_foot" . }}
