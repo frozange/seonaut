@@ -138,6 +138,11 @@ type AuditConfig struct {
 	// here, at /rapport/{token}.
 	ReportURL string `mapstructure:"report_url"`
 
+	// ReportURLEn is the address of a report written in English, same
+	// placeholders, e.g. "https://lafactory.com/audit/{slug}/". Empty: English
+	// reports use ReportURL too.
+	ReportURLEn string `mapstructure:"report_url_en"`
+
 	// RelaySecret lets the main site queue audits for its signed-in members
 	// (POST /audit/relay with the X-LF-Relay-Auth header): the member's account
 	// stands in for Turnstile, every other check of the form still applies. At

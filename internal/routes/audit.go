@@ -26,17 +26,36 @@ type auditFormView struct {
 
 func (h *auditHandler) lang() string { return h.Config.Audit.Language }
 
+// langFor is the language a page about this audit is written in: the report's
+// own once known, else the language the framing page asks for (?lang=), else
+// the configured one.
+func (h *auditHandler) langFor(a *audit.Audit, r *http.Request) string {
+	if a != nil {
+		if l := audit.RequestLang(a.Lang); l != "" {
+			return l
+		}
+	}
+	if l := audit.RequestLang(r.URL.Query().Get("lang")); l != "" {
+		return l
+	}
+	return h.lang()
+}
+
 func (h *auditHandler) renderAudit(w http.ResponseWriter, tpl, title string, status int, data interface{}) {
-	pv := &PageView{Lang: h.lang(), Theme: "dark", PageTitle: title, Data: data}
+	h.renderAuditIn(w, h.lang(), tpl, title, status, data)
+}
+
+func (h *auditHandler) renderAuditIn(w http.ResponseWriter, lang, tpl, title string, status int, data interface{}) {
+	pv := &PageView{Lang: lang, Theme: "dark", PageTitle: title, Data: data}
 	if status != http.StatusOK {
 		w.WriteHeader(status)
 	}
-	if h.lang() != "fr" {
-		h.Renderer.RenderTemplate(w, tpl, pv, h.lang())
+	if lang != "fr" {
+		h.Renderer.RenderTemplate(w, tpl, pv, lang)
 		return
 	}
 	var buf bytes.Buffer
-	h.Renderer.RenderTemplate(&buf, tpl, pv, h.lang())
+	h.Renderer.RenderTemplate(&buf, tpl, pv, lang)
 	w.Write(frenchSpacing(buf.Bytes()))
 }
 
@@ -77,7 +96,7 @@ func (h *auditHandler) requestHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	a, err := h.AuditService.Request(u.String(), v.Email, ip)
+	a, err := h.AuditService.Request(u.String(), v.Email, ip, r.FormValue("lang"))
 	switch {
 	case errors.Is(err, audit.ErrInvalidEmail):
 		fail(http.StatusOK, "ERROR_INVALID_EMAIL")
@@ -107,11 +126,12 @@ func (h *auditHandler) reportHandler(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, h.AuditService.ReportURL(a), http.StatusFound)
 		return
 	}
+	lang := h.langFor(a, r)
 	if a.Status != audit.StatusDone || a.Result == nil {
-		h.renderAudit(w, "audit_status", "AUDIT_PAGE_TITLE", http.StatusOK, newStatusView(a))
+		h.renderAuditIn(w, lang, "audit_status", "AUDIT_PAGE_TITLE", http.StatusOK, newStatusView(a))
 		return
 	}
-	h.renderAudit(w, "audit_report", "AUDIT_REPORT_TITLE", http.StatusOK, newReportView(a, h.lang(), false))
+	h.renderAuditIn(w, lang, "audit_report", "AUDIT_REPORT_TITLE", http.StatusOK, newReportView(a, lang, false))
 }
 
 // fragmentHandler returns the report, or its waiting state, as an HTML fragment
@@ -124,18 +144,22 @@ func (h *auditHandler) fragmentHandler(w http.ResponseWriter, r *http.Request) {
 	a, err := h.AuditService.Store.ByKey(r.PathValue("token"))
 	if err != nil {
 		w.Header().Set("X-LF-Audit-Status", "notfound")
-		h.renderAudit(w, "audit_fragment", "AUDIT_PAGE_TITLE", http.StatusNotFound, &fragmentView{Status: &auditStatusView{NotFound: true}})
+		h.renderAuditIn(w, h.langFor(nil, r), "audit_fragment", "AUDIT_PAGE_TITLE", http.StatusNotFound, &fragmentView{Status: &auditStatusView{NotFound: true}})
 		return
 	}
+	lang := h.langFor(a, r)
 	w.Header().Set("X-LF-Audit-Host", hostOf(a.URL))
 	w.Header().Set("X-LF-Audit-Slug", audit.Slug(a.URL))
+	// The report's language, empty while the audit has not settled it: the
+	// framing page sends the visitor to the page in that language.
+	w.Header().Set("X-LF-Audit-Lang", audit.RequestLang(a.Lang))
 	if a.Status != audit.StatusDone || a.Result == nil {
 		w.Header().Set("X-LF-Audit-Status", string(a.Status))
-		h.renderAudit(w, "audit_fragment", "AUDIT_PAGE_TITLE", http.StatusOK, &fragmentView{Status: newStatusView(a)})
+		h.renderAuditIn(w, lang, "audit_fragment", "AUDIT_PAGE_TITLE", http.StatusOK, &fragmentView{Status: newStatusView(a)})
 		return
 	}
 	w.Header().Set("X-LF-Audit-Status", string(audit.StatusDone))
-	h.renderAudit(w, "audit_fragment", "AUDIT_REPORT_TITLE", http.StatusOK, &fragmentView{Report: newReportView(a, h.lang(), true)})
+	h.renderAuditIn(w, lang, "audit_fragment", "AUDIT_REPORT_TITLE", http.StatusOK, &fragmentView{Report: newReportView(a, lang, true)})
 }
 
 // fragmentView carries either a report or a waiting state.

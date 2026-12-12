@@ -6,7 +6,7 @@
 // normal que ma propre app me bloque ? ». Its audits do not count against the
 // form's quotas either (Store.CountSince skips OwnerIP).
 //
-//	auditctl -c config [-fresh] request <site URL> <e-mail>
+//	auditctl -c config [-fresh] [-lang fr|en] request <site URL> <e-mail>
 //	auditctl -c config status <token or slug>
 //	auditctl -c config requery <token or slug>
 //	auditctl -c config popularity <token or slug> [competitor ...]
@@ -47,15 +47,17 @@ import (
 )
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: auditctl -c config [-fresh] request <site URL> <e-mail>\n       auditctl -c config status <token or slug>\n       auditctl -c config requery <token or slug>\n       auditctl -c config popularity <token or slug> [competitor ...]\n       auditctl -c config popularity -missing\n       auditctl -c config cancel <audit id>")
+	fmt.Fprintln(os.Stderr, "usage: auditctl -c config [-fresh] [-lang fr|en] request <site URL> <e-mail>\n       auditctl -c config status <token or slug>\n       auditctl -c config requery <token or slug>\n       auditctl -c config popularity <token or slug> [competitor ...]\n       auditctl -c config popularity -missing\n       auditctl -c config cancel <audit id>")
 	os.Exit(2)
 }
 
 func main() {
 	var configFile string
 	var fresh bool
+	var lang string
 	flag.StringVar(&configFile, "c", "config", "Configuration file.")
 	flag.BoolVar(&fresh, "fresh", false, "Crawl again instead of reusing a recent report.")
+	flag.StringVar(&lang, "lang", "", "Report language, fr or en; empty: the default language of the audited site.")
 	flag.Parse()
 	args := flag.Args()
 	if len(args) < 2 {
@@ -80,6 +82,7 @@ func main() {
 		Cfg: audit.Config{
 			BaseURL:     cfg.HTTPServer.URL,
 			ReportURL:   cfg.Audit.ReportURL,
+			ReportURLs:  map[string]string{"en": cfg.Audit.ReportURLEn},
 			DefaultLang: cfg.Audit.Language,
 			ReuseFor:    time.Duration(cfg.Audit.ReuseHours) * time.Hour,
 		},
@@ -103,7 +106,7 @@ func main() {
 		if len(args) != 3 {
 			usage()
 		}
-		a, err := svc.Request(args[1], args[2], audit.OwnerIP)
+		a, err := svc.Request(args[1], args[2], audit.OwnerIP, lang)
 		if err != nil {
 			log.Fatalf("request refused: %v", err)
 		}

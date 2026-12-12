@@ -25,6 +25,12 @@ type relayRequest struct {
 	// Owner marks an administrator of the main site: the audit is the owner's
 	// and uses none of the form's quotas, as with auditctl.
 	Owner bool `json:"owner"`
+	// Lang is the report language the member chose, "fr" or "en"; empty: the
+	// default language of the audited site. PageLang is the language of the
+	// page the member launched from: the report address points there until
+	// the report has a language of its own.
+	Lang     string `json:"lang"`
+	PageLang string `json:"page_lang"`
 }
 
 // relayResponse answers the main site. Error is a translation key of the form.
@@ -92,7 +98,7 @@ func (h *auditHandler) relayHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	a, err := h.AuditService.Request(u.String(), in.Email, ip)
+	a, err := h.AuditService.Request(u.String(), in.Email, ip, in.Lang)
 	switch {
 	case errors.Is(err, audit.ErrInvalidEmail):
 		fail(http.StatusUnprocessableEntity, "ERROR_INVALID_EMAIL")
@@ -108,6 +114,6 @@ func (h *auditHandler) relayHandler(w http.ResponseWriter, r *http.Request) {
 	reply(http.StatusOK, relayResponse{
 		Status:    string(a.Status),
 		Slug:      audit.Slug(a.URL),
-		ReportURL: h.AuditService.ReportURL(a),
+		ReportURL: h.AuditService.ReportURLIn(a, in.PageLang),
 	})
 }

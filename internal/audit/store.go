@@ -175,6 +175,14 @@ func (s *Store) SetCrawl(a *Audit, projectID, crawlID int64) error {
 	return err
 }
 
+// SetLang records the language the report is written in, once it is known:
+// an audit that left the choice to the site is created with an empty one.
+func (s *Store) SetLang(a *Audit, lang string) error {
+	a.Lang = lang
+	_, err := s.DB.Exec(`UPDATE audits SET lang = ?, updated = ? WHERE id = ?`, lang, time.Now().UTC(), a.ID)
+	return err
+}
+
 // SaveResult stores the result and marks the audit done.
 func (s *Store) SaveResult(a *Audit, r *Result) error {
 	b, err := json.Marshal(r)

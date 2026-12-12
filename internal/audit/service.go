@@ -44,20 +44,21 @@ type Translate func(lang, key string, args ...interface{}) string
 
 // Config holds the audit settings.
 type Config struct {
-	BaseURL      string        // public URL of the instance, for report links
-	ReportURL    string        // report address on the main site, {slug} or {token} replaced; empty: BaseURL/rapport/
-	NotifyEmail  string        // copy of every finished or failed audit
-	DefaultLang  string        // report language
-	LanguageName string        // language name given to the AI, e.g. "French"
-	UserAgent    string        // user agent of the page text fetches
-	CrawlLimit   int           // pages per crawl, shown in the report
-	ExcludeDir   string        // per-site exclusion lists, see Exclusion
-	KeyPages     int           // main pages read by the AI, home page included
-	DailyCap     int           // audits per day for the whole instance, 0 = no cap
-	PerEmailDay  int           // audits per day for one address, 0 = no cap
-	ReuseFor     time.Duration // a site audited less than this ago is not crawled again
-	CrawlTimeout time.Duration // whole crawl, issues included
-	KeepProjects bool          // keep the SEOnaut project after the report is saved
+	BaseURL      string            // public URL of the instance, for report links
+	ReportURL    string            // report address on the main site, {slug} or {token} replaced; empty: BaseURL/rapport/
+	ReportURLs   map[string]string // report address by report language, same placeholders; a missing one uses ReportURL
+	NotifyEmail  string            // copy of every finished or failed audit
+	DefaultLang  string            // report language of a site whose home page declares none
+	LanguageName string            // language name given to the AI for DefaultLang, e.g. "French"
+	UserAgent    string            // user agent of the page text fetches
+	CrawlLimit   int               // pages per crawl, shown in the report
+	ExcludeDir   string            // per-site exclusion lists, see Exclusion
+	KeyPages     int               // main pages read by the AI, home page included
+	DailyCap     int               // audits per day for the whole instance, 0 = no cap
+	PerEmailDay  int               // audits per day for one address, 0 = no cap
+	ReuseFor     time.Duration     // a site audited less than this ago is not crawled again
+	CrawlTimeout time.Duration     // whole crawl, issues included
+	KeepProjects bool              // keep the SEOnaut project after the report is saved
 }
 
 // Service accepts requests and runs them one at a time.
@@ -70,10 +71,11 @@ type Service struct {
 	HTTP        *http.Client // guarded client for the page text fetches
 	Trans       Translate
 	Cfg         Config
-	Signals     *Collector      // pages seen by the crawler; nil: no structured data, linking or duplicates
-	Speed       *SpeedTester    // nil: no speed section
-	Suggest     *Suggester      // nil: target searches are not checked against Google
-	Graph       *webgraph.Store // nil or no index: no popularity section
+	Signals     *Collector          // pages seen by the crawler; nil: no structured data, linking or duplicates
+	Speed       *SpeedTester        // nil: no speed section
+	Suggest     *Suggester          // nil: target searches are not checked against Google
+	Graph       *webgraph.Store     // nil or no index: no popularity section
+	Banned      map[string][]string // phrases the AI must not write, by report language
 
 	wake chan struct{}
 }
@@ -92,9 +94,12 @@ func NormalizeURL(raw string) (*url.URL, error) {
 	return &url.URL{Scheme: u.Scheme, Host: strings.ToLower(u.Host), Path: "/"}, nil
 }
 
-// Request validates and queues an audit. When the same site was audited less
-// than ReuseFor ago, that report is returned instead of crawling again.
-func (s *Service) Request(rawURL, email, ip string) (*Audit, error) {
+// Request validates and queues an audit. lang is the report language asked
+// for, "fr" or "en"; empty (or anything else) leaves it to the default
+// language of the audited site, known once its home page is crawled. When the
+// same site was audited less than ReuseFor ago, in the language asked for if
+// any, that report is returned instead of crawling again.
+func (s *Service) Request(rawURL, email, ip, lang string) (*Audit, error) {
 	u, err := NormalizeURL(rawURL)
 	if err != nil {
 		return nil, err
@@ -104,6 +109,7 @@ func (s *Service) Request(rawURL, email, ip string) (*Audit, error) {
 		return nil, ErrInvalidEmail
 	}
 	email = strings.ToLower(addr.Address)
+	lang = RequestLang(lang)
 
 	day := time.Now().Add(-24 * time.Hour)
 	if s.Cfg.PerEmailDay > 0 {
@@ -112,7 +118,7 @@ func (s *Service) Request(rawURL, email, ip string) (*Audit, error) {
 		}
 	}
 	if s.Cfg.ReuseFor > 0 {
-		if prev, err := s.Store.LatestDoneForHost(u.Host, time.Now().Add(-s.Cfg.ReuseFor)); err == nil {
+		if prev, err := s.Store.LatestDoneForHost(u.Host, time.Now().Add(-s.Cfg.ReuseFor)); err == nil && (lang == "" || prev.Lang == lang) {
 			go s.mailReport(prev, email)
 			return prev, nil
 		}
@@ -123,7 +129,7 @@ func (s *Service) Request(rawURL, email, ip string) (*Audit, error) {
 		}
 	}
 
-	a := &Audit{URL: u.String(), Email: email, Lang: s.Cfg.DefaultLang, IP: ip}
+	a := &Audit{URL: u.String(), Email: email, Lang: lang, IP: ip}
 	if err := s.Store.Create(a); err != nil {
 		return nil, err
 	}
@@ -240,10 +246,27 @@ func (s *Service) Run(ctx context.Context, a *Audit) {
 
 func (s *Service) analyse(ctx context.Context, a *Audit, crawlID int64, signals []*PageSignal) (*Result, error) {
 	u, _ := url.Parse(a.URL)
+	keyPages := s.Cfg.KeyPages
+	if keyPages <= 0 {
+		keyPages = 7
+	}
+	pages, err := s.Reader.KeyPages(crawlID, a.URL, keyPages)
+	if err != nil {
+		return nil, err
+	}
+	// The language is settled before anything is written: PageSpeed advice,
+	// the AI's text and the e-mail all follow it.
+	if lang := ReportLang(a.Lang, pageLang(pages), s.Cfg.DefaultLang); lang != a.Lang {
+		if err := s.Store.SetLang(a, lang); err != nil {
+			return nil, err
+		}
+	}
 	var speed chan *SpeedReport
 	if s.Speed != nil {
 		speed = make(chan *SpeedReport, 1)
-		go func() { speed <- s.Speed.Measure(ctx, a.URL) }()
+		st := *s.Speed
+		st.Locale = a.Lang
+		go func() { speed <- st.Measure(ctx, a.URL) }()
 	}
 	facts, err := s.Reader.Facts(crawlID)
 	if err != nil {
@@ -259,14 +282,6 @@ func (s *Service) analyse(ctx context.Context, a *Audit, crawlID int64, signals 
 	}
 
 	issues, passed, err := s.Reader.Issues(crawlID, 5)
-	if err != nil {
-		return nil, err
-	}
-	keyPages := s.Cfg.KeyPages
-	if keyPages <= 0 {
-		keyPages = 7
-	}
-	pages, err := s.Reader.KeyPages(crawlID, a.URL, keyPages)
 	if err != nil {
 		return nil, err
 	}
@@ -317,7 +332,7 @@ func (s *Service) analyse(ctx context.Context, a *Audit, crawlID int64, signals 
 		s.fixedFacts(res, issues, a.Lang)
 		return res, nil
 	}
-	rep, prio, err := s.Interpreter.Interpret(ctx, res.Evidence, priorities)
+	rep, prio, err := s.interpreter(a.Lang).Interpret(ctx, res.Evidence, priorities)
 	res.Priorities = rankPriorities(prio, 8)
 	s.fixedFacts(res, issues, a.Lang)
 	if err != nil {
@@ -331,6 +346,19 @@ func (s *Service) analyse(ctx context.Context, a *Audit, crawlID int64, signals 
 		s.checkQueries(ctx, res, pages, u.Host)
 	}
 	return res, nil
+}
+
+// interpreter returns the AI interpreter set to write in the report language.
+func (s *Service) interpreter(lang string) *Interpreter {
+	in := *s.Interpreter
+	in.Language = LangName(lang)
+	if lang == s.Cfg.DefaultLang && s.Cfg.LanguageName != "" {
+		in.Language = s.Cfg.LanguageName
+	}
+	if s.Banned != nil {
+		in.Banned = s.Banned[lang]
+	}
+	return &in
 }
 
 // Requery checks the target searches of a finished report against Google
@@ -456,10 +484,24 @@ func (s *Service) checkQueries(ctx context.Context, res *Result, pages []PageFac
 	}
 }
 
-// ReportURL is the private address of a report.
+// ReportURL is the private address of a report, on the page of its language.
 func (s *Service) ReportURL(a *Audit) string {
+	return s.ReportURLIn(a, "")
+}
+
+// ReportURLIn is ReportURL for an audit whose language is not known yet: the
+// address is on the page of lang (the language of the page the request came
+// from) until the report has its own.
+func (s *Service) ReportURLIn(a *Audit, lang string) string {
 	if s.ReportOnSite() {
-		r := strings.ReplaceAll(s.Cfg.ReportURL, "{slug}", Slug(a.URL))
+		if a.Lang != "" {
+			lang = a.Lang
+		}
+		tpl := s.Cfg.ReportURL
+		if t := s.Cfg.ReportURLs[RequestLang(lang)]; t != "" {
+			tpl = t
+		}
+		r := strings.ReplaceAll(tpl, "{slug}", Slug(a.URL))
 		return strings.ReplaceAll(r, "{token}", url.PathEscape(a.Token))
 	}
 	return strings.TrimRight(s.Cfg.BaseURL, "/") + "/rapport/" + a.Token

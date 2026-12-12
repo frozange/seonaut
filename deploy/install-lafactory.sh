@@ -95,6 +95,15 @@ if [ -f "$S/relay.secret" ] && ! as grep -q '^relay_secret' "$APP/config"; then
   as grep -q '^relay_secret' "$APP/config" || { echo "relay_secret not added (no [audit] section?)"; exit 1; }
 fi
 
+# English report page of lafactory.com (seotool 1.13.0): added once under
+# [audit], next to the French report_url.
+if as grep -q '^report_url = "https://lafactory.com/fr/audit/{slug}/"' "$APP/config" && ! as grep -q '^report_url_en' "$APP/config"; then
+  as cat "$APP/config" \
+    | awk '{ print } /^report_url = / { print "report_url_en = \"https://lafactory.com/audit/{slug}/\"" }' \
+    | as bash -c 'umask 077; cat > "$1.new" && mv -f "$1.new" "$1"' _ "$APP/config"
+  as grep -q '^report_url_en' "$APP/config" || { echo "report_url_en not added"; exit 1; }
+fi
+
 as bash -c 'umask 077; cat > "$1"' _ "$APP/run.sh" <<'EOF'
 #!/bin/bash
 # Started every minute by the account's crontab: the lock keeps a single instance alive.

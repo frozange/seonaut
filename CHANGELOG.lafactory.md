@@ -3,6 +3,33 @@
 Fork de [StJudeWasHere/seonaut](https://github.com/StJudeWasHere/seonaut), servi sur
 `seo.lafactory.com`. Ce journal ne couvre que les ajouts du fork.
 
+## 1.13.0 - 2026-12-12
+
+Langue du rapport, demandée par Francis sur le rapport de csm-research.com,
+site anglais audité en français : « il faut donner le choix entre fr et en. Si
+pas précisé l'audit doit reprendre langue par défaut du site. »
+
+- **Le rapport s'écrit en français ou en anglais.** La demande porte la langue
+  choisie (`lang` du relais de lafactory.com et du formulaire, `auditctl -lang
+  fr|en`). Sans choix, l'audit est créé sans langue et la prend après
+  l'exploration, sur l'attribut `lang` de la page d'accueil du site audité :
+  français pour un site français, anglais pour toute autre langue, `[audit]
+  language` quand l'accueil n'en déclare aucune (`audit.ReportLang`,
+  `Store.SetLang`). La langue est fixée avant tout texte : conseils de
+  PageSpeed (`locale`), texte de l'IA (`Write in English`, phrases bannies de
+  la langue), courriel, rendu du rapport (libellés, nombres, espaces du
+  français seulement en français).
+- **Un rapport récent n'est réutilisé que dans la langue demandée** : un
+  rapport français de moins de 24 h ne répond plus à une demande en anglais.
+- **Adresse du rapport selon sa langue** : `[audit] report_url_en`
+  (`https://lafactory.com/audit/{slug}/`, posé par `install-lafactory.sh`).
+  Tant que la langue n'est pas fixée, le lien suit la langue de la page d'où
+  part la demande (`page_lang` du relais). Le fragment donne la langue du
+  rapport dans `X-LF-Audit-Lang` (vide tant qu'elle n'est pas fixée) et
+  formule l'attente dans la langue de la page qui l'encadre (`?lang=`).
+- Tests : `TestReportLang`, `TestRequestLang`,
+  `TestReportURLFollowsTheLanguage`, `TestInterpreterWritesInTheReportLanguage`.
+
 ## 1.12.14 - 2026-12-12
 
 Faux constats relevés sur l'audit de csm-research.com et vérifiés sur le site :
