@@ -3,6 +3,24 @@
 Fork de [StJudeWasHere/seonaut](https://github.com/StJudeWasHere/seonaut), servi sur
 `seo.lafactory.com`. Ce journal ne couvre que les ajouts du fork.
 
+## 1.14.3 - 2026-12-12
+
+Relecture du rapport de csm-research.com avec les listes complètes.
+
+- **Pages orphelines** : 22 « pages » dont 21 polices de fonts.gstatic.com
+  (Google répond à un fichier absent par une page HTML 404) et le domaine nu
+  redirigé vers www. Le contrôle d'origine ne retient plus qu'une adresse qui
+  répond 200 (`OrphanPagesReporter`), et l'audit retire d'un constat de page
+  tout fichier d'un autre serveur (sauf les images du site servies par son
+  CDN) ; une redirection qu'aucune page ne lie (l'adresse de départ) n'est
+  plus un constat.
+- **Éléments en cause** : le texte alternatif trop long avec son image, le
+  title ou la description trop longs, trop courts ou en double avec leur
+  texte ; une image lourde avec les pages qui l'utilisent.
+- **Blocs répétés** : des adresses demandées par la même feuille et les mêmes
+  pages tiennent en un bloc (21 polices, une seule liste de 21 pages).
+- Test : `TestPageIssuesKeepThePagesOfTheSite`.
+
 ## 1.14.2 - 2026-12-12
 
 - Le constat « Fichiers d'un autre serveur en erreur » se compte en fichiers

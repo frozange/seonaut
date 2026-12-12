@@ -66,8 +66,24 @@ var itemQueries = map[string]string{
 	"ERROR_EXTERNAL_LINK_REDIRECT": `SELECT CONCAT(url, ' (', status_code, ')') FROM external_links WHERE pagereport_id = ? AND status_code BETWEEN 300 AND 399 ORDER BY 1`,
 	"ERROR_HTTP_LINKS":             `SELECT url FROM links WHERE pagereport_id = ? AND scheme = 'http' UNION SELECT url FROM external_links WHERE pagereport_id = ? AND url LIKE 'http:%' ORDER BY 1`,
 	"ERROR_IMAGES_NO_ALT":          `SELECT url FROM images WHERE pagereport_id = ? AND (alt IS NULL OR alt = '') ORDER BY 1`,
+	"ERROR_LONG_ALT_TEXT":          `SELECT CONCAT(url, ' : ', alt) FROM images WHERE pagereport_id = ? AND CHAR_LENGTH(alt) > 100 ORDER BY 1`,
+	"ERROR_LONG_TITLE":             pageField("title"),
+	"ERROR_SHORT_TITLE":            pageField("title"),
+	"ERROR_DUPLICATED_TITLE":       pageField("title"),
+	"ERROR_LONG_DESCRIPTION":       pageField("description"),
+	"ERROR_SHORT_DESCRIPTION":      pageField("description"),
+	"ERROR_DUPLICATED_DESCRIPTION": pageField("description"),
 	"ERROR_LOCALHOST_LINKS":        `SELECT url FROM links WHERE pagereport_id = ? AND (url LIKE '%://localhost%' OR url LIKE '%://127.%') UNION SELECT url FROM external_links WHERE pagereport_id = ? AND (url LIKE '%://localhost%' OR url LIKE '%://127.%') ORDER BY 1`,
 }
+
+// pageField lists a field of the page itself (its title, its description).
+func pageField(col string) string {
+	return `SELECT ` + col + ` FROM pagereports WHERE id = ?`
+}
+
+// usedIssues are about a file of the site (an image): the pages using it are
+// listed with it, as for a failing address.
+var usedIssues = map[string]bool{"ERROR_LARGE_IMAGE": true}
 
 // FillIssueLists gives every issue the full list of what it concerns.
 func (r *CrawlReader) FillIssueLists(crawlID int64, issues []IssueSummary) {
@@ -107,7 +123,7 @@ func (r *CrawlReader) IssueList(crawlID int64, issueType string) []IssuePage {
 
 	q, hasItems := itemQueries[issueType]
 	for i := range out {
-		if targetIssues[issueType] {
+		if targetIssues[issueType] || usedIssues[issueType] {
 			out[i].From, out[i].FromMore = r.linkingPages(crawlID, ids[i], out[i].URL)
 		}
 		if hasItems {
@@ -218,31 +234,46 @@ func sameSite(raw, host string) bool {
 	return trim(u.Hostname()) == trim(strings.Split(host, ":")[0])
 }
 
-// SplitThirdParty moves the failing addresses of other servers out of the
-// address issues (errors, redirects) into one ThirdPartyFile issue.
+// SplitThirdParty keeps in each issue the addresses it is about. The failing
+// addresses of other servers leave the address issues (errors, redirects) for
+// one ThirdPartyFile issue; other servers' files leave the page issues (an
+// orphan, a slow answer, a missing header are about the site's own pages); a
+// redirect no page links to (the address the audit started from) and an
+// orphan that answers no page (a redirect, an error) are dropped. Reviewed on
+// csm-research.com, 2026-12-12: "22 orphan pages" were 21 Google font files
+// and the bare domain redirecting to www.
 func SplitThirdParty(issues []IssueSummary, host string) []IssueSummary {
 	var out []IssueSummary
 	third := IssueSummary{Type: ThirdPartyFile, Priority: 3}
 	for _, is := range issues {
-		if !targetIssues[is.Type] || len(is.List) == 0 {
+		if len(is.List) == 0 {
 			out = append(out, is)
 			continue
 		}
 		var kept, moved []IssuePage
+		dropped := 0
 		for _, p := range is.List {
-			if sameSite(p.URL, host) {
-				kept = append(kept, p)
-			} else {
+			own := sameSite(p.URL, host)
+			switch {
+			case targetIssues[is.Type] && !own:
 				moved = append(moved, p)
+			case !own && !usedIssues[is.Type]:
+				dropped++
+			case is.Type == "ERROR_30x" && len(p.From) == 0 && len(p.Sheets) == 0:
+				dropped++
+			case is.Type == "ERROR_ORPHAN" && p.Status != 0 && p.Status != 200:
+				dropped++
+			default:
+				kept = append(kept, p)
 			}
 		}
-		if len(moved) == 0 {
+		if len(moved) == 0 && dropped == 0 {
 			out = append(out, is)
 			continue
 		}
 		third.List = append(third.List, moved...)
 		third.Pages += len(moved)
-		is.Pages -= len(moved)
+		is.Pages -= len(moved) + dropped
 		if is.Pages <= 0 || len(kept) == 0 {
 			continue
 		}

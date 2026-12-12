@@ -17,6 +17,17 @@ type listRow struct {
 	Items     []string
 	ItemsMore int
 	Sheets    []string // style sheets requesting the address
+	FromKey   string   // translation key of the label above From
+	Also      []string // other addresses with the same sources, merged
+}
+
+// sameSources tells whether two rows come from the same sheets and pages.
+func sameSources(a, b listRow) bool {
+	if a.Status != b.Status || a.FromMore != b.FromMore || len(a.From)+len(a.Sheets) == 0 ||
+		strings.Join(a.From, "\n") != strings.Join(b.From, "\n") || strings.Join(a.Sheets, "\n") != strings.Join(b.Sheets, "\n") {
+		return false
+	}
+	return len(a.Items) == 0 && len(b.Items) == 0
 }
 
 // readable decodes an address for reading: "5000m²", not "5000m%c2%b2".
@@ -50,6 +61,19 @@ func issueListRows(is audit.IssueSummary) []listRow {
 		}
 		for _, it := range p.Items {
 			r.Items = append(r.Items, readable(it))
+		}
+		switch {
+		case len(r.Sheets) > 0:
+			r.FromKey = "AUDIT_LIST_LOADED"
+		case is.Type == "ERROR_LARGE_IMAGE":
+			r.FromKey = "AUDIT_LIST_USED"
+		default:
+			r.FromKey = "AUDIT_LIST_FROM"
+		}
+		// 21 fonts of one sheet loaded by the same 21 pages: one block, not 21.
+		if n := len(out); n > 0 && sameSources(out[n-1], r) {
+			out[n-1].Also = append(out[n-1].Also, r.URL)
+			continue
 		}
 		out = append(out, r)
 	}

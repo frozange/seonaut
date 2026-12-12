@@ -17,8 +17,9 @@ func TestFindingsListEveryPage(t *testing.T) {
 			{URL: "https://ex.com/gone", Status: 404, From: []string{"https://ex.com/", "https://ex.com/blog/"}, FromMore: 3},
 			{URL: "https://ex.com/caf%C3%A9", Status: 410, From: []string{"https://ex.com/menu/"}},
 		}}}
-	res.Hygiene = append(res.Hygiene, audit.IssueSummary{Type: audit.ThirdPartyFile, Priority: 3, Pages: 1, List: []audit.IssuePage{
+	res.Hygiene = append(res.Hygiene, audit.IssueSummary{Type: audit.ThirdPartyFile, Priority: 3, Pages: 2, List: []audit.IssuePage{
 		{URL: "https://fonts.gstatic.com/ea/a.woff2", Status: 404, Sheets: []string{"https://fonts.googleapis.com/earlyaccess/a.css"}, From: []string{"https://ex.com/jp/"}},
+		{URL: "https://fonts.gstatic.com/ea/b.woff2", Status: 404, Sheets: []string{"https://fonts.googleapis.com/earlyaccess/a.css"}, From: []string{"https://ex.com/jp/"}},
 	}})
 	res.Structured.Families[0].ErrorList = []string{"https://ex.com/p1", "https://ex.com/p2"}
 	res.Linking.Weak = append(res.Linking.Weak, audit.LinkedPage{URL: "https://ex.com/orphan"})
@@ -35,12 +36,15 @@ func TestFindingsListEveryPage(t *testing.T) {
 		t.Errorf("orphan list: %d rows, want 2 (/p9 and /orphan)", got)
 	}
 	a := &audit.Audit{URL: "https://ex.com/", Result: res}
+	if rows := issueListRows(res.Hygiene[len(res.Hygiene)-1]); len(rows) != 1 || len(rows[0].Also) != 1 {
+		t.Errorf("two fonts of one sheet loaded by the same pages make one block: %+v", rows)
+	}
 	out := renderFR(t, "audit_fragment", &fragmentView{Report: newReportView(a, "fr", true)})
 	if i := strings.Index(out, "AUDIT_"); i >= 0 {
 		t.Fatalf("untranslated key: %s", out[i:i+60])
 	}
 	for _, s := range []string{"https://ex.com/gone", "404", "https://ex.com/café", "410", "Lien présent sur :", "/blog/", "/menu/", "et 3 autres", "https://ex.com/orphan",
-		"Fichiers d&#39;un autre serveur en erreur", "1 fichier concerné", "Demandé par la feuille de style :", "https://fonts.googleapis.com/earlyaccess/a.css", "Feuille de style chargée par :", "/jp/"} {
+		"Fichiers d&#39;un autre serveur en erreur", "2 fichiers concernés", "https://fonts.gstatic.com/ea/b.woff2", "Demandé par la feuille de style :", "https://fonts.googleapis.com/earlyaccess/a.css", "Feuille de style chargée par :", "/jp/"} {
 		if !strings.Contains(out, s) {
 			t.Errorf("report misses %q", s)
 		}

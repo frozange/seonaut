@@ -65,3 +65,38 @@ func TestSheetMentions(t *testing.T) {
 		t.Error("same-host path not found")
 	}
 }
+
+// An orphan is a page of the site: not another server's file, not the bare
+// domain redirecting to www. A redirect no page links to is no finding.
+func TestPageIssuesKeepThePagesOfTheSite(t *testing.T) {
+	issues := []IssueSummary{
+		{Type: "ERROR_ORPHAN", Pages: 4, List: []IssuePage{
+			{URL: "https://www.ex.com/lost", Status: 200},
+			{URL: "https://ex.com/", Status: 301},
+			{URL: "https://fonts.gstatic.com/a.woff2", Status: 404},
+			{URL: "https://fonts.gstatic.com/b.woff2", Status: 404},
+		}},
+		{Type: "ERROR_30x", Pages: 2, List: []IssuePage{
+			{URL: "https://ex.com/", Status: 301},
+			{URL: "https://www.ex.com/old", Status: 301, From: []string{"https://www.ex.com/"}},
+		}},
+		{Type: "ERROR_LARGE_IMAGE", Pages: 1, List: []IssuePage{{URL: "https://i0.wp.com/www.ex.com/big.jpg", From: []string{"https://www.ex.com/"}}}},
+	}
+	out := SplitThirdParty(issues, "www.ex.com")
+	got := map[string]IssueSummary{}
+	for _, is := range out {
+		got[is.Type] = is
+	}
+	if o := got["ERROR_ORPHAN"]; o.Pages != 1 || len(o.List) != 1 || o.List[0].URL != "https://www.ex.com/lost" {
+		t.Errorf("orphans: %+v", o)
+	}
+	if r := got["ERROR_30x"]; r.Pages != 1 || r.List[0].URL != "https://www.ex.com/old" {
+		t.Errorf("redirects: %+v", r)
+	}
+	if im := got["ERROR_LARGE_IMAGE"]; im.Pages != 1 {
+		t.Errorf("an image of the site on its CDN stays: %+v", im)
+	}
+	if _, ok := got[ThirdPartyFile]; ok {
+		t.Errorf("no failing address of another server here: %+v", got[ThirdPartyFile])
+	}
+}

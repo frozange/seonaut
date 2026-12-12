@@ -6,14 +6,16 @@ import (
 )
 
 // Creates a MultipageIssueReporter object that contains the SQL query to check for orphan pages.
-// Pages with no incoming links are considered orphan pages.
+// Pages with no incoming links are considered orphan pages. Only an address
+// that answers a page counts: a redirect or an error page (a font file on
+// another server answers with Google's HTML 404 page) is no orphan page.
 func (sr *SqlReporter) OrphanPagesReporter(c *models.Crawl) *models.MultipageIssueReporter {
 	query := `
 		SELECT
 			pagereports.id
 		FROM pagereports
 		LEFT JOIN links ON pagereports.url_hash = links.url_hash and pagereports.crawl_id = links.crawl_id
-		WHERE pagereports.media_type = "text/html" AND links.url IS NULL AND pagereports.crawl_id = ?`
+		WHERE pagereports.media_type = "text/html" AND pagereports.status_code = 200 AND links.url IS NULL AND pagereports.crawl_id = ?`
 
 	return &models.MultipageIssueReporter{
 		Pstream:   sr.pageReportsQuery(query, c.Id),
