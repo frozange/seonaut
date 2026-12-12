@@ -44,7 +44,28 @@ func AbsoluteURL(urlStr string, n *html.Node, currentURL *url.URL) (*url.URL, er
 		return nil, errors.New("protocol not supported")
 	}
 
+	NormalizeEscapes(u)
+
 	return u, nil
+}
+
+// NormalizeEscapes rewrites the percent-encoding of the URL path in upper case
+// (RFC 3986 section 6.2.2.1), so "/ja/%e4%ba%8c/" and "/ja/%E4%BA%8C/", which
+// name the same resource, become the same string. Without it a site that links
+// a page with both spellings is crawled twice, and each copy is reported as
+// duplicated content and as an hreflang page missing its self reference.
+// Only the case of the escapes changes: a path whose raw form differs from the
+// default encoding in any other way (an escaped "/" for instance) is kept.
+func NormalizeEscapes(u *url.URL) {
+	if u == nil || u.RawPath == "" {
+		return
+	}
+
+	raw := u.RawPath
+	u.RawPath = ""
+	if !strings.EqualFold(raw, u.EscapedPath()) {
+		u.RawPath = raw
+	}
 }
 
 // htmlBase returns the url in the base tag if it exists. Otherwise it returns an error.

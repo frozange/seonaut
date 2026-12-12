@@ -659,16 +659,39 @@ func (p *Parser) newLink(n *html.Node) (models.Link, error) {
 
 	rel := strings.TrimSpace(htmlquery.SelectAttr(n, "rel"))
 
+	// A link back to the page itself (WordPress' hidden "cancel reply" link
+	// to "#respond" carries rel="nofollow") hides no page from a crawler, so
+	// its nofollow is not reported as an internal nofollow link.
+	self := u.String() == p.selfURL()
+
 	l := models.Link{
 		URL:       u.String(),
 		ParsedURL: u,
 		Rel:       rel,
 		Text:      p.sanitizer.Sanitize(strings.TrimSpace(htmlquery.InnerText(n))),
 		External:  u.Host != p.ParsedURL.Host,
-		NoFollow:  strings.Contains(rel, "nofollow"),
+		NoFollow:  strings.Contains(rel, "nofollow") && !self,
 		Sponsored: strings.Contains(rel, "sponsored"),
 		UGC:       strings.Contains(rel, "ugc"),
 	}
 
 	return l, nil
+}
+
+// selfURL returns the page's own URL in the form AbsoluteURL gives its links
+// (no fragment, "/" for an empty path, upper-case escapes), so a link can be
+// compared with the page that holds it.
+func (p *Parser) selfURL() string {
+	if p.ParsedURL == nil {
+		return ""
+	}
+
+	u := *p.ParsedURL
+	u.Fragment = ""
+	if u.Path == "" {
+		u.Path = "/"
+	}
+	urlutils.NormalizeEscapes(&u)
+
+	return u.String()
 }

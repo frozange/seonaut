@@ -10,6 +10,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/stjudewashere/seonaut/internal/urlutils"
 )
 
 type Method int
@@ -197,6 +199,7 @@ func (c *Crawler) Start() {
 // if it is blocked in the the robots.txt rules. It returns an error if any of the checks
 // fails. Finally, it adds the request to the processing queue.
 func (c *Crawler) AddRequest(r *RequestMessage) error {
+	urlutils.NormalizeEscapes(r.URL)
 	if c.storage.Seen(r.URL.String()) {
 		return ErrVisited
 	}
@@ -360,6 +363,7 @@ func (c *Crawler) loadSitemapURLs(u string) {
 		l.Path = "/"
 	}
 
+	urlutils.NormalizeEscapes(l)
 	c.sitemapStorage.Add(l.String())
 }
 

@@ -3,6 +3,25 @@
 Fork de [StJudeWasHere/seonaut](https://github.com/StJudeWasHere/seonaut), servi sur
 `seo.lafactory.com`. Ce journal ne couvre que les ajouts du fork.
 
+## 1.12.14 - 2026-12-12
+
+Faux constats relevés sur l'audit de csm-research.com et vérifiés sur le site :
+
+- **« Liens internes nofollow » sur 300 pages** : le seul lien interne en
+  nofollow de chaque article était le lien caché « annuler la réponse » des
+  commentaires de WordPress (`#respond`), qui pointe vers la page elle-même.
+  Un lien vers la page qui le porte ne cache aucune page : son nofollow n'est
+  plus compté (`parser.go`, `selfURL`). Test :
+  `TestSelfLinkNofollowIsNotReported`.
+- **Hreflang sans auto-référence, sans retour, et contenu dupliqué sur deux
+  pages japonaises** : le site lie la même page tantôt en `%e4`, tantôt en
+  `%E4`. Le robot la lisait deux fois et chaque copie semblait sans
+  auto-référence. Les échappements du chemin passent en majuscules (RFC 3986,
+  6.2.2.1) pour les liens, le sitemap et la file du robot
+  (`urlutils.NormalizeEscapes`). Tests : `TestNormalizeEscapesCase`,
+  `TestAbsoluteURLNormalizesEscapes`. Le fichier `VERSION` est remis au pas
+  (il était resté à 1.12.12).
+
 ## 1.12.13 - 2026-12-02
 
 - **Pages de compte à la charte LaFactory** : `/signin` et `/signup` gardaient
