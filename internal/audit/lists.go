@@ -66,7 +66,8 @@ var itemQueries = map[string]string{
 	"ERROR_EXTERNAL_LINK_REDIRECT": `SELECT CONCAT(url, ' (', status_code, ')') FROM external_links WHERE pagereport_id = ? AND status_code BETWEEN 300 AND 399 ORDER BY 1`,
 	"ERROR_HTTP_LINKS":             `SELECT url FROM links WHERE pagereport_id = ? AND scheme = 'http' UNION SELECT url FROM external_links WHERE pagereport_id = ? AND url LIKE 'http:%' ORDER BY 1`,
 	"ERROR_IMAGES_NO_ALT":          `SELECT url FROM images WHERE pagereport_id = ? AND (alt IS NULL OR alt = '') ORDER BY 1`,
-	"ERROR_LONG_ALT_TEXT":          `SELECT CONCAT(url, ' : ', alt) FROM images WHERE pagereport_id = ? AND CHAR_LENGTH(alt) > 100 ORDER BY 1`,
+	// The alt text itself, once: the image table holds every size of a srcset.
+	"ERROR_LONG_ALT_TEXT":          `SELECT alt FROM images WHERE pagereport_id = ? AND CHAR_LENGTH(alt) > 100 GROUP BY alt ORDER BY 1`,
 	"ERROR_LONG_TITLE":             pageField("title"),
 	"ERROR_SHORT_TITLE":            pageField("title"),
 	"ERROR_DUPLICATED_TITLE":       pageField("title"),

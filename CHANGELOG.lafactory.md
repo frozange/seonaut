@@ -3,6 +3,11 @@
 Fork de [StJudeWasHere/seonaut](https://github.com/StJudeWasHere/seonaut), servi sur
 `seo.lafactory.com`. Ce journal ne couvre que les ajouts du fork.
 
+## 1.14.4 - 2026-12-12
+
+- Texte alternatif trop long : le texte une seule fois, et non répété pour
+  chaque taille de l'image (dix fois la même phrase sur csm-research.com).
+
 ## 1.14.3 - 2026-12-12
 
 Relecture du rapport de csm-research.com avec les listes complètes.
@@ -14,7 +19,8 @@ Relecture du rapport de csm-research.com avec les listes complètes.
   tout fichier d'un autre serveur (sauf les images du site servies par son
   CDN) ; une redirection qu'aucune page ne lie (l'adresse de départ) n'est
   plus un constat.
-- **Éléments en cause** : le texte alternatif trop long avec son image, le
+- **Éléments en cause** : le texte alternatif trop long (une fois, pas une fois
+  par taille d'image du srcset), le
   title ou la description trop longs, trop courts ou en double avec leur
   texte ; une image lourde avec les pages qui l'utilisent.
 - **Blocs répétés** : des adresses demandées par la même feuille et les mêmes
