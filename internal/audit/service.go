@@ -118,7 +118,7 @@ func (s *Service) Request(rawURL, email, ip, lang string) (*Audit, error) {
 		}
 	}
 	if s.Cfg.ReuseFor > 0 {
-		if prev, err := s.Store.LatestDoneForHost(u.Host, time.Now().Add(-s.Cfg.ReuseFor)); err == nil && (lang == "" || prev.Lang == lang) {
+		if prev, err := s.Store.LatestDoneForHost(u.Host, time.Now().Add(-s.Cfg.ReuseFor)); err == nil && prev.Lang == s.reuseLang(prev, lang) {
 			go s.mailReport(prev, email)
 			return prev, nil
 		}
@@ -135,6 +135,21 @@ func (s *Service) Request(rawURL, email, ip, lang string) (*Audit, error) {
 	}
 	s.signal()
 	return a, nil
+}
+
+// reuseLang is the language a recent report must be in to answer a request:
+// the one asked for, else the default language of the site, read on the home
+// page of that report. A report forced into the other language is not reused
+// for a request that left the choice to the site.
+func (s *Service) reuseLang(prev *Audit, lang string) string {
+	if lang != "" {
+		return lang
+	}
+	var home string
+	if prev.Result != nil {
+		home = pageLang(prev.Result.KeyPages)
+	}
+	return ReportLang("", home, s.Cfg.DefaultLang)
 }
 
 func (s *Service) signal() {

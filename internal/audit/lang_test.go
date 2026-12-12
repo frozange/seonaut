@@ -82,3 +82,23 @@ func TestInterpreterWritesInTheReportLanguage(t *testing.T) {
 		t.Error("the shared interpreter was changed")
 	}
 }
+
+// A recent report answers a request only in the language that request would
+// get: the one asked for, else the site's (review of 1.13.0).
+func TestReuseLang(t *testing.T) {
+	s := &Service{Cfg: Config{DefaultLang: "fr"}}
+	frSite := &Audit{Lang: "en", Result: &Result{KeyPages: []PageFacts{{Lang: "fr-FR"}}}}
+	if got := s.reuseLang(frSite, ""); got != "fr" {
+		t.Errorf("French site, no choice: %q, want fr (the forced English report is not reused)", got)
+	}
+	if got := s.reuseLang(frSite, "en"); got != "en" {
+		t.Errorf("English asked: %q", got)
+	}
+	enSite := &Audit{Lang: "en", Result: &Result{KeyPages: []PageFacts{{Lang: "en-US"}}}}
+	if got := s.reuseLang(enSite, ""); got != "en" {
+		t.Errorf("English site, no choice: %q", got)
+	}
+	if got := s.reuseLang(&Audit{Lang: "fr"}, ""); got != "fr" {
+		t.Errorf("no result: %q", got)
+	}
+}

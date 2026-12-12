@@ -3,6 +3,14 @@
 Fork de [StJudeWasHere/seonaut](https://github.com/StJudeWasHere/seonaut), servi sur
 `seo.lafactory.com`. Ce journal ne couvre que les ajouts du fork.
 
+## 1.13.1 - 2026-12-12
+
+- **Réutilisation d'un rapport récent sans choix de langue** : une demande
+  sans langue reprenait le dernier rapport du site, même forcé dans l'autre
+  langue (un rapport anglais d'un site français). Elle ne reprend plus qu'un
+  rapport dans la langue du site, lue sur l'accueil de ce rapport
+  (`Service.reuseLang`). Test : `TestReuseLang`.
+
 ## 1.13.0 - 2026-12-12
 
 Langue du rapport, demandée par Francis sur le rapport de csm-research.com,
