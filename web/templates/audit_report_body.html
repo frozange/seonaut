@@ -425,11 +425,11 @@
 			{{ range .Queries }}
 			<article class="lfr-card lfr-query {{ if eq .Step 3 }}lfr-good{{ else if eq .Step 2 }}lfr-mid{{ else }}lfr-low{{ end }}">
 				<p class="path">{{ trans "AUDIT_QUERIES_PAGE" }} {{ .Path }}</p>
-				<p class="q">« {{ .Query }} »</p>
-				<div class="lfr-meter"><i class="on"></i><i{{ if ge .Step 2 }} class="on"{{ end }}></i><i{{ if ge .Step 3 }} class="on"{{ end }}></i><span>{{ trans "AUDIT_QUERIES_ALIGN" }} : {{ trans (print "AUDIT_ALIGN_" .Alignment) }}</span></div>
-				{{ if .Google }}<p class="lfr-google"><span class="lfr-chip lfr-{{ .GoogleClass }}">{{ template "lfr_icon" .GoogleClass }}{{ trans (print "AUDIT_GOOGLE_" .Google) }}</span>{{ with .GoogleVariant }} « {{ . }} »{{ end }}</p>{{ end }}
+				<p class="q">{{ trans "AUDIT_Q_OPEN" }}{{ .Query }}{{ trans "AUDIT_Q_CLOSE" }}</p>
+				<div class="lfr-meter"><i class="on"></i><i{{ if ge .Step 2 }} class="on"{{ end }}></i><i{{ if ge .Step 3 }} class="on"{{ end }}></i><span>{{ trans "AUDIT_QUERIES_ALIGN" }}{{ trans "AUDIT_COLON" }} {{ trans (print "AUDIT_ALIGN_" .Alignment) }}</span></div>
+				{{ if .Google }}<p class="lfr-google"><span class="lfr-chip lfr-{{ .GoogleClass }}">{{ template "lfr_icon" .GoogleClass }}{{ trans (print "AUDIT_GOOGLE_" .Google) }}</span>{{ with .GoogleVariant }} {{ trans "AUDIT_Q_OPEN" }}{{ . }}{{ trans "AUDIT_Q_CLOSE" }}{{ end }}</p>{{ end }}
 				<p class="lfr-small">{{ .Comment }}</p>
-				{{ if .GoogleRelated }}<p class="lfr-small">{{ trans "AUDIT_GOOGLE_RELATED" }} {{ range $i, $r := .GoogleRelated }}{{ if $i }}, {{ end }}« {{ $r }} »{{ end }}</p>{{ end }}
+				{{ if .GoogleRelated }}<p class="lfr-small">{{ trans "AUDIT_GOOGLE_RELATED" }} {{ range $i, $r := .GoogleRelated }}{{ if $i }}, {{ end }}{{ trans "AUDIT_Q_OPEN" }}{{ $r }}{{ trans "AUDIT_Q_CLOSE" }}{{ end }}</p>{{ end }}
 			</article>
 			{{ end }}
 		</div>
@@ -438,7 +438,7 @@
 		<details class="lfr-fold">
 			<summary>{{ trans "AUDIT_QUERIES_DROPPED" }} ({{ len .Dropped }})</summary>
 			<p class="lfr-small">{{ trans "AUDIT_QUERIES_DROPPED_HELP" }}</p>
-			<ul class="lfr-rows">{{ range .Dropped }}<li><span>« {{ .Query }} »{{ if .GoogleRelated }}<br><span class="lfr-small">{{ trans "AUDIT_GOOGLE_INSTEAD" }} {{ range $i, $r := .GoogleRelated }}{{ if $i }}, {{ end }}« {{ $r }} »{{ end }}</span>{{ end }}</span><span class="lfr-small">{{ if eq .Path "/" }}{{ trans "AUDIT_HOME_PAGE" }}{{ else }}{{ .Path }}{{ end }}</span></li>{{ end }}</ul>
+			<ul class="lfr-rows">{{ range .Dropped }}<li><span>{{ trans "AUDIT_Q_OPEN" }}{{ .Query }}{{ trans "AUDIT_Q_CLOSE" }}{{ if .GoogleRelated }}<br><span class="lfr-small">{{ trans "AUDIT_GOOGLE_INSTEAD" }} {{ range $i, $r := .GoogleRelated }}{{ if $i }}, {{ end }}{{ trans "AUDIT_Q_OPEN" }}{{ $r }}{{ trans "AUDIT_Q_CLOSE" }}{{ end }}</span>{{ end }}</span><span class="lfr-small">{{ if eq .Path "/" }}{{ trans "AUDIT_HOME_PAGE" }}{{ else }}{{ .Path }}{{ end }}</span></li>{{ end }}</ul>
 		</details>
 		{{ end }}
 	</section>
@@ -456,7 +456,7 @@
 				{{ if .Pages }}<p>{{ if eq .Pages 1 }}{{ trans "AUDIT_SD_PAGES_ONE" }}{{ else }}{{ trans "AUDIT_SD_PAGES" .Pages }}{{ end }}{{ if .ErrorPages }} {{ trans "AUDIT_SD_ERROR_PAGES" .ErrorPages }}{{ end }}</p>{{ else }}<p>{{ trans "AUDIT_SD_ABSENT" }}</p>{{ end }}
 				{{ if .Problems }}
 				<details class="lfr-more"><summary>{{ trans "AUDIT_SD_PROBLEMS" }} ({{ len .Problems }})</summary>
-					<ul class="lfr-rows">{{ range .Problems }}<li><span>{{ trans (print "AUDIT_SD_T_" .Type) }} : {{ if eq .Kind "few_items" }}{{ trans "AUDIT_SD_FEW_ITEMS" }}{{ else }}{{ trans (print "AUDIT_SD_K_" .Kind) }} {{ trans (print "AUDIT_SD_F_" .Field) }}{{ end }}{{ if not .Error }} {{ trans "AUDIT_SD_ADVISED" }}{{ end }}</span><span class="lfr-small">{{ template "lfr_pages" .Pages }}</span>{{ if .Examples }}<ul class="lfr-sub">{{ range .Examples }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}</li>{{ end }}</ul>
+					<ul class="lfr-rows">{{ range .Problems }}<li><span>{{ trans (print "AUDIT_SD_T_" .Type) }}{{ trans "AUDIT_COLON" }} {{ if eq .Kind "few_items" }}{{ trans "AUDIT_SD_FEW_ITEMS" }}{{ else }}{{ trans (print "AUDIT_SD_K_" .Kind) }} {{ trans (print "AUDIT_SD_F_" .Field) }}{{ end }}{{ if not .Error }} {{ trans "AUDIT_SD_ADVISED" }}{{ end }}</span><span class="lfr-small">{{ template "lfr_pages" .Pages }}</span>{{ if .Examples }}<ul class="lfr-sub">{{ range .Examples }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}</li>{{ end }}</ul>
 				</details>
 				{{ else if .Examples }}
 				<details class="lfr-more"><summary>{{ trans "AUDIT_EXAMPLES" }}</summary><ul class="lfr-rows">{{ range .Examples }}<li><span>{{ . }}</span></li>{{ end }}</ul></details>

@@ -1,10 +1,12 @@
 package routes
 
 import (
+	"bytes"
 	"strings"
 	"testing"
 
 	"github.com/stjudewashere/seonaut/internal/audit"
+	"github.com/stjudewashere/seonaut/internal/services"
 )
 
 // Francis, 2026-12-12: "21 pages return an error" is a summary, not an audit.
@@ -56,5 +58,36 @@ func TestOldReportsShowTheirExamples(t *testing.T) {
 	rows := issueListRows(audit.IssueSummary{Type: "ERROR_40x", Examples: []string{"https://ex.com/a%20b"}})
 	if len(rows) != 1 || rows[0].URL != "https://ex.com/a b" {
 		t.Fatalf("rows = %+v", rows)
+	}
+}
+
+// csm-research.com, 2026-12-12: the English report read "Match : Partial",
+// "Breadcrumb step : ..." and « quoted » searches, French typography written
+// in the template. Quotes and colons now come from the language.
+func TestEnglishReportHasEnglishTypography(t *testing.T) {
+	tr, err := services.NewTranslator("../../translations", "en")
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := services.NewRenderer(&services.RendererConfig{TemplatesFolder: "../../web/templates"}, tr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := &audit.Audit{URL: "https://ex.com/", Lang: "en", Result: lotAResult()}
+	var b bytes.Buffer
+	r.RenderTemplate(&b, "audit_fragment", &PageView{Lang: "en", Theme: "dark", PageTitle: "T", Data: &fragmentView{Report: newReportView(a, "en", true)}}, "en")
+	out := b.String()
+	if i := strings.Index(out, "<style"); i >= 0 {
+		if j := strings.Index(out[i:], "</style>"); j >= 0 {
+			out = out[:i] + out[i+j:]
+		}
+	}
+	for _, bad := range []string{"«", "»", " : ", "AUDIT_"} {
+		if i := strings.Index(out, bad); i >= 0 {
+			t.Errorf("English report holds %q: %s", bad, out[max(0, i-60):min(len(out), i+60)])
+		}
+	}
+	if !strings.Contains(out, "“pompe piscine”") {
+		t.Error("searches are not quoted the English way")
 	}
 }

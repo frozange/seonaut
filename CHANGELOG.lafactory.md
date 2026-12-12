@@ -3,6 +3,14 @@
 Fork de [StJudeWasHere/seonaut](https://github.com/StJudeWasHere/seonaut), servi sur
 `seo.lafactory.com`. Ce journal ne couvre que les ajouts du fork.
 
+## 1.14.5 - 2026-12-12
+
+- **Typographie du rapport anglais** : le gabarit écrivait en dur « Match :
+  Partial », « Breadcrumb step : … » et les recherches entre guillemets
+  français, même dans un rapport anglais (csm-research.com). Guillemets et
+  deux-points viennent maintenant de la langue du rapport (`AUDIT_Q_OPEN`,
+  `AUDIT_Q_CLOSE`, `AUDIT_COLON`). Test : `TestEnglishReportHasEnglishTypography`.
+
 ## 1.14.4 - 2026-12-12
 
 - Texte alternatif trop long : le texte une seule fois, et non répété pour
