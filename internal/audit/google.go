@@ -25,6 +25,7 @@ var outsideGoogleRanking = map[string]bool{
 	"ERROR_MISSING_HSTS":              true, // security headers
 	"ERROR_MISSING_CSP":               true,
 	"ERROR_CONTENT_TYPE_OPTIONS":      true,
+	ThirdPartyFile:                    true, // a file of another server: display, not ranking
 }
 
 // notADefect lists checks whose own description says there is nothing to fix,

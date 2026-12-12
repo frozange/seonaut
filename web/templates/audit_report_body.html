@@ -318,7 +318,7 @@
 
 {{ define "lfr_pages" }}{{ if eq . 1 }}{{ trans "AUDIT_PAGE_AFFECTED_ONE" }}{{ else }}{{ trans "AUDIT_PAGES_AFFECTED" . }}{{ end }}{{ end }}
 
-{{ define "lfr_list" }}<ul class="lfr-list">{{ range . }}<li><span class="lfr-url">{{ .URL }}</span>{{ if .Status }}<span class="lfr-status">{{ .Status }}</span>{{ end }}{{ if .From }}<span class="lfr-from">{{ trans "AUDIT_LIST_FROM" }}</span><ul class="lfr-sub">{{ range .From }}<li>{{ . }}</li>{{ end }}{{ if .FromMore }}<li>{{ trans "AUDIT_LIST_MORE" .FromMore }}</li>{{ end }}</ul>{{ end }}{{ if .Items }}<ul class="lfr-sub">{{ range .Items }}<li>{{ . }}</li>{{ end }}{{ if .ItemsMore }}<li>{{ trans "AUDIT_LIST_MORE" .ItemsMore }}</li>{{ end }}</ul>{{ end }}</li>{{ end }}</ul>{{ end }}
+{{ define "lfr_list" }}<ul class="lfr-list">{{ range . }}<li><span class="lfr-url">{{ .URL }}</span>{{ if .Status }}<span class="lfr-status">{{ .Status }}</span>{{ end }}{{ if .Sheets }}<span class="lfr-from">{{ trans "AUDIT_LIST_SHEET" }}</span><ul class="lfr-sub">{{ range .Sheets }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}{{ if .From }}<span class="lfr-from">{{ if .Sheets }}{{ trans "AUDIT_LIST_LOADED" }}{{ else }}{{ trans "AUDIT_LIST_FROM" }}{{ end }}</span><ul class="lfr-sub">{{ range .From }}<li>{{ . }}</li>{{ end }}{{ if .FromMore }}<li>{{ trans "AUDIT_LIST_MORE" .FromMore }}</li>{{ end }}</ul>{{ end }}{{ if .Items }}<ul class="lfr-sub">{{ range .Items }}<li>{{ . }}</li>{{ end }}{{ if .ItemsMore }}<li>{{ trans "AUDIT_LIST_MORE" .ItemsMore }}</li>{{ end }}</ul>{{ end }}</li>{{ end }}</ul>{{ end }}
 
 {{ define "lfr_issues" }}
 <ul>

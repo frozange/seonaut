@@ -301,6 +301,8 @@ func (s *Service) analyse(ctx context.Context, a *Audit, crawlID int64, signals 
 		return nil, err
 	}
 	s.Reader.FillIssueLists(crawlID, issues)
+	s.Reader.FillSheetSources(ctx, s.HTTP, s.Cfg.UserAgent, crawlID, issues)
+	issues = SplitThirdParty(issues, facts.Host)
 	for i := range pages {
 		max := 400
 		if i == 0 {

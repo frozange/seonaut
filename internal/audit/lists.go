@@ -1,9 +1,14 @@
 package audit
 
 import (
+	"context"
 	"database/sql"
 	"fmt"
+	"io"
+	"net/http"
+	"net/url"
 	"strings"
+	"time"
 )
 
 // Francis, 2026-12-12, on a priority that only said "21 pages return an
@@ -28,6 +33,9 @@ type IssuePage struct {
 	// content. ItemsMore counts the ones left out of Items.
 	Items     []string `json:"items,omitempty"`
 	ItemsMore int      `json:"items_more,omitempty"`
+	// Sheets lists the style sheets that request the address (a font or an
+	// image in a url()); From then lists the pages that load those sheets.
+	Sheets []string `json:"sheets,omitempty"`
 }
 
 // FromCount is the number of pages linking to the address.
@@ -191,4 +199,197 @@ func linkedFrom(list []IssuePage, addresses, pages int) []string {
 		}
 	}
 	return out
+}
+
+// ThirdPartyFile is the issue that gathers the failing addresses of another
+// server (fonts, scripts, style sheets the pages request). csm-research.com,
+// 2026-12-12: "21 pages return an error" were 21 Japanese font files on
+// fonts.gstatic.com, requested by a Google Fonts sheet. They are no page of
+// the site, nobody clicks them, and Google does not rank pages on them.
+const ThirdPartyFile = "AUDIT_THIRD_PARTY_FILE"
+
+// sameSite tells whether an address is on the audited host, www or not.
+func sameSite(raw, host string) bool {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return true
+	}
+	trim := func(h string) string { return strings.TrimPrefix(strings.ToLower(h), "www.") }
+	return trim(u.Hostname()) == trim(strings.Split(host, ":")[0])
+}
+
+// SplitThirdParty moves the failing addresses of other servers out of the
+// address issues (errors, redirects) into one ThirdPartyFile issue.
+func SplitThirdParty(issues []IssueSummary, host string) []IssueSummary {
+	var out []IssueSummary
+	third := IssueSummary{Type: ThirdPartyFile, Priority: 3}
+	for _, is := range issues {
+		if !targetIssues[is.Type] || len(is.List) == 0 {
+			out = append(out, is)
+			continue
+		}
+		var kept, moved []IssuePage
+		for _, p := range is.List {
+			if sameSite(p.URL, host) {
+				kept = append(kept, p)
+			} else {
+				moved = append(moved, p)
+			}
+		}
+		if len(moved) == 0 {
+			out = append(out, is)
+			continue
+		}
+		third.List = append(third.List, moved...)
+		third.Pages += len(moved)
+		is.Pages -= len(moved)
+		if is.Pages <= 0 || len(kept) == 0 {
+			continue
+		}
+		is.List = kept
+		is.Examples = nil
+		for _, p := range kept {
+			if len(is.Examples) == 5 {
+				break
+			}
+			is.Examples = append(is.Examples, p.URL)
+		}
+		out = append(out, is)
+	}
+	if third.Pages > 0 {
+		for _, p := range third.List {
+			if len(third.Examples) == 5 {
+				break
+			}
+			third.Examples = append(third.Examples, p.URL)
+		}
+		out = append(out, third)
+	}
+	return out
+}
+
+// cssFiles lists the style sheets the crawl fetched.
+func (r *CrawlReader) cssFiles(crawlID int64) []string {
+	rows, err := r.DB.Query(`SELECT url FROM pagereports WHERE crawl_id = ? AND content_type LIKE 'text/css%' AND status_code = 200 ORDER BY depth, url LIMIT 200`, crawlID)
+	if err != nil {
+		return nil
+	}
+	defer rows.Close()
+	list, _ := firstColumn(rows, 200)
+	return list
+}
+
+// pagesLoading lists the crawled pages that load a style sheet.
+func (r *CrawlReader) pagesLoading(crawlID int64, sheet string) ([]string, int) {
+	rows, err := r.DB.Query(`
+		SELECT src.url FROM styles s
+		INNER JOIN pagereports src ON src.id = s.pagereport_id AND src.crawled = 1
+		WHERE s.crawl_id = ? AND s.url = ?
+		ORDER BY src.depth ASC, src.url ASC`, crawlID, sheet)
+	if err != nil {
+		return nil, 0
+	}
+	defer rows.Close()
+	return firstColumn(rows, maxFrom)
+}
+
+// sheetMentions tells whether a style sheet requests an address: in full,
+// without its scheme, or by its path when both are on the same host.
+func sheetMentions(body, sheet, target string) bool {
+	if strings.Contains(body, target) {
+		return true
+	}
+	u, err := url.Parse(target)
+	if err != nil {
+		return false
+	}
+	if strings.Contains(body, "//"+u.Host+u.EscapedPath()) {
+		return true
+	}
+	s, err := url.Parse(sheet)
+	return err == nil && s.Host == u.Host && u.EscapedPath() != "/" && strings.Contains(body, u.EscapedPath())
+}
+
+// FillSheetSources finds, for the failing addresses no page links to or loads,
+// the style sheets that request them, and the pages that load those sheets.
+// A sheet loaded through another one's @import is traced one level up.
+func (r *CrawlReader) FillSheetSources(ctx context.Context, client *http.Client, ua string, crawlID int64, issues []IssueSummary) {
+	var sheets []string
+	bodies := map[string]string{}
+	body := func(sheet string) string {
+		if b, ok := bodies[sheet]; ok {
+			return b
+		}
+		bodies[sheet] = fetchSheet(ctx, client, ua, sheet)
+		return bodies[sheet]
+	}
+	loaded := false
+	for i := range issues {
+		if !targetIssues[issues[i].Type] {
+			continue
+		}
+		for j := range issues[i].List {
+			p := &issues[i].List[j]
+			if len(p.From) > 0 {
+				continue
+			}
+			if !loaded {
+				sheets, loaded = r.cssFiles(crawlID), true
+			}
+			for _, sh := range sheets {
+				if sh != p.URL && sheetMentions(body(sh), sh, p.URL) {
+					p.Sheets = append(p.Sheets, sh)
+				}
+			}
+			seen := map[string]bool{}
+			for _, sh := range p.Sheets {
+				pages, _ := r.pagesLoading(crawlID, sh)
+				if len(pages) == 0 {
+					for _, parent := range sheets {
+						if parent != sh && sheetMentions(body(parent), parent, sh) {
+							more, _ := r.pagesLoading(crawlID, parent)
+							pages = append(pages, more...)
+						}
+					}
+				}
+				for _, pg := range pages {
+					if seen[pg] {
+						continue
+					}
+					seen[pg] = true
+					if len(p.From) < maxFrom {
+						p.From = append(p.From, pg)
+					} else {
+						p.FromMore++
+					}
+				}
+			}
+		}
+	}
+}
+
+// fetchSheet reads a style sheet, 2 MB at most.
+func fetchSheet(ctx context.Context, client *http.Client, ua, sheet string) string {
+	if client == nil {
+		return ""
+	}
+	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, sheet, nil)
+	if err != nil {
+		return ""
+	}
+	if ua != "" {
+		req.Header.Set("User-Agent", ua)
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		return ""
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return ""
+	}
+	b, _ := io.ReadAll(io.LimitReader(resp.Body, 2<<20))
+	return string(b)
 }

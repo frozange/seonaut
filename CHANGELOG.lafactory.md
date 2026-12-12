@@ -3,6 +3,27 @@
 Fork de [StJudeWasHere/seonaut](https://github.com/StJudeWasHere/seonaut), servi sur
 `seo.lafactory.com`. Ce journal ne couvre que les ajouts du fork.
 
+## 1.14.1 - 2026-12-12
+
+- **Les fichiers d'un autre serveur ne sont plus des « pages en erreur ».**
+  Sur csm-research.com, la priorité « 21 pages renvoient une erreur » listait
+  21 polices japonaises de fonts.gstatic.com (`/ea/notosansjapanese/v6/`),
+  demandées par la feuille Google Fonts `earlyaccess/notosansjapanese.css`,
+  qui pointe vers des fichiers retirés par Google. Ce ne sont pas des pages
+  du site, personne ne clique dessus, Google ne classe pas une page sur une
+  police. Les adresses d'un autre hôte sortent des constats d'adresse (30x,
+  40x, 50x, chaînes, boucles, délais) pour un constat à part, « Fichiers d'un
+  autre serveur en erreur », rangé hors classement Google, sans priorité
+  (`SplitThirdParty`, `ThirdPartyFile`).
+- **La feuille de style qui demande l'adresse** est retrouvée quand aucune
+  page ne la lie ni ne la charge : relecture des feuilles explorées (url()
+  complète, sans protocole ou par chemin), puis les pages qui chargent cette
+  feuille, un niveau d'`@import` compris (`FillSheetSources`). Le rapport
+  affiche « Demandé par la feuille de style : » puis « Feuille de style
+  chargée par : ».
+- Tests : `TestThirdPartyFilesAreNoPages`, `TestSheetMentions`,
+  `TestFindingsListEveryPage` étendu.
+
 ## 1.14.0 - 2026-12-12
 
 Chaque constat du rapport liste ses pages. Francis, sur la priorité « 21 pages

@@ -33,6 +33,7 @@ func TestHygieneTypesExist(t *testing.T) {
 	for _, k := range knownIssueTypes(t) {
 		known[k] = true
 	}
+	known[ThirdPartyFile] = true // made by the audit itself, see SplitThirdParty
 	for k := range notADefect {
 		if !known[k] {
 			t.Errorf("%s is not an issue type", k)

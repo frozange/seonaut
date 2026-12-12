@@ -17,6 +17,9 @@ func TestFindingsListEveryPage(t *testing.T) {
 			{URL: "https://ex.com/gone", Status: 404, From: []string{"https://ex.com/", "https://ex.com/blog/"}, FromMore: 3},
 			{URL: "https://ex.com/caf%C3%A9", Status: 410, From: []string{"https://ex.com/menu/"}},
 		}}}
+	res.Hygiene = append(res.Hygiene, audit.IssueSummary{Type: audit.ThirdPartyFile, Priority: 3, Pages: 1, List: []audit.IssuePage{
+		{URL: "https://fonts.gstatic.com/ea/a.woff2", Status: 404, Sheets: []string{"https://fonts.googleapis.com/earlyaccess/a.css"}, From: []string{"https://ex.com/jp/"}},
+	}})
 	res.Structured.Families[0].ErrorList = []string{"https://ex.com/p1", "https://ex.com/p2"}
 	res.Linking.Weak = append(res.Linking.Weak, audit.LinkedPage{URL: "https://ex.com/orphan"})
 	res.Linking.Orphans = 2
@@ -36,7 +39,8 @@ func TestFindingsListEveryPage(t *testing.T) {
 	if i := strings.Index(out, "AUDIT_"); i >= 0 {
 		t.Fatalf("untranslated key: %s", out[i:i+60])
 	}
-	for _, s := range []string{"https://ex.com/gone", "404", "https://ex.com/café", "410", "Lien présent sur :", "/blog/", "/menu/", "et 3 autres", "https://ex.com/orphan"} {
+	for _, s := range []string{"https://ex.com/gone", "404", "https://ex.com/café", "410", "Lien présent sur :", "/blog/", "/menu/", "et 3 autres", "https://ex.com/orphan",
+		"Fichiers d&#39;un autre serveur en erreur", "Demandé par la feuille de style :", "https://fonts.googleapis.com/earlyaccess/a.css", "Feuille de style chargée par :", "/jp/"} {
 		if !strings.Contains(out, s) {
 			t.Errorf("report misses %q", s)
 		}

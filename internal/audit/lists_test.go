@@ -27,3 +27,41 @@ func TestLinkedFromNamesThePages(t *testing.T) {
 		t.Fatalf("got %q", got)
 	}
 }
+
+// csm-research.com, 2026-12-12: 21 font files of fonts.gstatic.com made a
+// "21 pages return an error" priority. Another server's files leave the
+// address issues for one issue outside Google ranking.
+func TestThirdPartyFilesAreNoPages(t *testing.T) {
+	issues := []IssueSummary{{Type: "ERROR_40x", Priority: 1, Pages: 3, List: []IssuePage{
+		{URL: "https://www.ex.com/gone", Status: 404},
+		{URL: "https://fonts.gstatic.com/ea/a.woff2", Status: 404},
+		{URL: "https://fonts.gstatic.com/ea/a.woff", Status: 404},
+	}}}
+	out := SplitThirdParty(issues, "ex.com")
+	if len(out) != 2 || out[0].Type != "ERROR_40x" || out[0].Pages != 1 || len(out[0].List) != 1 || out[0].Examples[0] != "https://www.ex.com/gone" {
+		t.Fatalf("site addresses: %+v", out)
+	}
+	if out[1].Type != ThirdPartyFile || out[1].Pages != 2 || len(out[1].List) != 2 {
+		t.Fatalf("third party: %+v", out[1])
+	}
+	if s, h := SplitByGoogle(out); len(s) != 1 || len(h) != 1 {
+		t.Fatalf("the third-party issue must sit outside Google ranking: %d %d", len(s), len(h))
+	}
+	only := SplitThirdParty([]IssueSummary{{Type: "ERROR_40x", Pages: 1, List: []IssuePage{{URL: "https://cdn.x.com/f.otf"}}}}, "www.ex.com")
+	if len(only) != 1 || only[0].Type != ThirdPartyFile {
+		t.Fatalf("an issue left with no address goes: %+v", only)
+	}
+}
+
+func TestSheetMentions(t *testing.T) {
+	css := "src: url(//fonts.gstatic.com/ea/notosansjapanese/v6/NotoSansJP-Thin.woff2) format('woff2');"
+	if !sheetMentions(css, "https://fonts.googleapis.com/earlyaccess/notosansjapanese.css", "https://fonts.gstatic.com/ea/notosansjapanese/v6/NotoSansJP-Thin.woff2") {
+		t.Error("protocol-relative url() not found")
+	}
+	if sheetMentions(css, "https://fonts.googleapis.com/x.css", "https://fonts.gstatic.com/ea/notosansjapanese/v6/NotoSansJP-Bold.woff2") {
+		t.Error("another file matched")
+	}
+	if !sheetMentions("background:url(/img/bg.png)", "https://ex.com/a.css", "https://ex.com/img/bg.png") {
+		t.Error("same-host path not found")
+	}
+}

@@ -16,6 +16,7 @@ type listRow struct {
 	FromMore  int
 	Items     []string
 	ItemsMore int
+	Sheets    []string // style sheets requesting the address
 }
 
 // readable decodes an address for reading: "5000m²", not "5000m%c2%b2".
@@ -43,6 +44,9 @@ func issueListRows(is audit.IssueSummary) []listRow {
 		}
 		for _, f := range p.From {
 			r.From = append(r.From, pagePath(f))
+		}
+		for _, sh := range p.Sheets {
+			r.Sheets = append(r.Sheets, readable(sh))
 		}
 		for _, it := range p.Items {
 			r.Items = append(r.Items, readable(it))
