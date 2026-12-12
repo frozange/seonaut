@@ -3,6 +3,35 @@
 Fork de [StJudeWasHere/seonaut](https://github.com/StJudeWasHere/seonaut), servi sur
 `seo.lafactory.com`. Ce journal ne couvre que les ajouts du fork.
 
+## 1.14.0 - 2026-12-12
+
+Chaque constat du rapport liste ses pages. Francis, sur la priorité « 21 pages
+renvoient une erreur » du rapport de csm-research.com : « en quoi est ce un
+audit ? Les pages avec un lien mort doivent être listées, idem pour tout le
+reste. »
+
+- **Liste complète des adresses de chaque constat technique**, lue à
+  l'analyse, avant la purge de l'exploration (`CrawlReader.IssueList`,
+  jusqu'à 2 000 adresses par constat) : sous chaque priorité (« Voir les
+  pages ») et dans le détail technique, à la place des cinq exemples.
+- **Pour une adresse en erreur ou redirigée** (30x, 40x, 50x, chaînes,
+  boucles, délais dépassés), les pages du site qui y mènent : lien, image,
+  script, feuille de style ou cadre, jusqu'à 25 par adresse puis « et N
+  autres ». C'est là que la correction se fait.
+- **Pour un défaut dans la page**, les éléments en cause : liens externes
+  cassés ou redirigés avec leur code, liens en http, images sans texte
+  alternatif, liens vers localhost.
+- **Sections mesurées** : toutes les pages de chaque problème de données
+  structurées, toutes les pages au JSON-LD illisible, toutes les pages peu
+  reliées et trop profondes, et sous les priorités les fiches produit en
+  erreur, les groupes de doublons et les pages qu'aucune autre ne relie.
+- L'IA reçoit, pour cinq adresses en erreur, les pages qui y mènent
+  (`examples_linked_from`), pour dire où corriger.
+- Les rapports enregistrés avant gardent leurs exemples.
+- Tests : `TestFindingsListEveryPage`, `TestOldReportsShowTheirExamples`,
+  `TestLinkingListsEveryWeakPage`, `TestLinkedFromNamesThePages` ; requêtes
+  passées sur le schéma de production (lecture seule).
+
 ## 1.13.1 - 2026-12-12
 
 - **Réutilisation d'un rapport récent sans choix de langue** : une demande

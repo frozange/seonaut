@@ -1,0 +1,52 @@
+package routes
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/stjudewashere/seonaut/internal/audit"
+)
+
+// Francis, 2026-12-12: "21 pages return an error" is a summary, not an audit.
+// Every finding lists its pages, and a broken address lists the pages that
+// link to it.
+func TestFindingsListEveryPage(t *testing.T) {
+	res := lotAResult()
+	res.Issues = []audit.IssueSummary{{Type: "ERROR_40x", Priority: 1, Pages: 2, Examples: []string{"https://ex.com/gone"},
+		List: []audit.IssuePage{
+			{URL: "https://ex.com/gone", Status: 404, From: []string{"https://ex.com/", "https://ex.com/blog/"}, FromMore: 3},
+			{URL: "https://ex.com/caf%C3%A9", Status: 410, From: []string{"https://ex.com/menu/"}},
+		}}}
+	res.Structured.Families[0].ErrorList = []string{"https://ex.com/p1", "https://ex.com/p2"}
+	res.Linking.Weak = append(res.Linking.Weak, audit.LinkedPage{URL: "https://ex.com/orphan"})
+	res.Linking.Orphans = 2
+	res.Priorities = append(res.Priorities,
+		audit.Priority{ID: "t:ERROR_40x", Source: "technical", Level: 1, Title: "ERROR_40x", Pages: 2},
+		audit.Priority{ID: "m:linking", Source: "technical", Level: 3, Title: "AUDIT_PRIO_LINKING", Pages: 2},
+	)
+	lists := priorityLists(res)
+	if got := len(lists["t:ERROR_40x"]); got != 2 {
+		t.Fatalf("40x list: %d rows, want 2", got)
+	}
+	if got := len(lists["m:linking"]); got != 2 {
+		t.Errorf("orphan list: %d rows, want 2 (/p9 and /orphan)", got)
+	}
+	a := &audit.Audit{URL: "https://ex.com/", Result: res}
+	out := renderFR(t, "audit_fragment", &fragmentView{Report: newReportView(a, "fr", true)})
+	if i := strings.Index(out, "AUDIT_"); i >= 0 {
+		t.Fatalf("untranslated key: %s", out[i:i+60])
+	}
+	for _, s := range []string{"https://ex.com/gone", "404", "https://ex.com/café", "410", "Lien présent sur :", "/blog/", "/menu/", "et 3 autres", "https://ex.com/orphan"} {
+		if !strings.Contains(out, s) {
+			t.Errorf("report misses %q", s)
+		}
+	}
+}
+
+// A report saved before the lists still shows its examples.
+func TestOldReportsShowTheirExamples(t *testing.T) {
+	rows := issueListRows(audit.IssueSummary{Type: "ERROR_40x", Examples: []string{"https://ex.com/a%20b"}})
+	if len(rows) != 1 || rows[0].URL != "https://ex.com/a b" {
+		t.Fatalf("rows = %+v", rows)
+	}
+}

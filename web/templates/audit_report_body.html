@@ -152,6 +152,15 @@
 	.lfr-issue .body { padding: 0 0 18px; font-size: var(--lf-fs-small, 16px); }
 	.lfr-issue .body ul { margin-top: 8px; }
 	.lfr-issue .body li { word-break: break-all; color: var(--lfr-muted); padding: 2px 0; }
+	.lfr-list { margin-top: 10px; }
+	.lfr-list > li { padding: 10px 0; border-bottom: 1px solid var(--lfr-line); font-size: var(--lf-fs-small, 16px); overflow-wrap: anywhere; }
+	.lfr-list > li:last-child { border-bottom: 0; }
+	.lfr-list .lfr-url, .lfr-issue .body .lfr-list .lfr-url { color: var(--lfr-strong); }
+	.lfr-list .lfr-status { margin-left: 6px; font-weight: 600; color: var(--lfr-muted); }
+	.lfr-list .lfr-from { display: block; margin-top: 4px; color: var(--lfr-muted); }
+	.lfr-sub { margin: 4px 0 0 18px !important; list-style: disc; }
+	.lfr-sub > li { color: var(--lfr-muted); padding: 1px 0; overflow-wrap: anywhere; }
+	.lfr-rows > li > .lfr-sub { grid-column: 1 / -1; }
 	@media (max-width: 600px) { .lfr-issue summary { grid-template-columns: 1fr auto; } .lfr-issue .lfr-bar { grid-column: 1 / -1; grid-row: 2; } }
 	.lfr-fold { margin-top: 36px; }
 	.lfr-fold > summary { cursor: pointer; font-weight: 600; color: var(--lfr-strong); list-style: none; display: inline-flex; gap: 10px; align-items: center; }
@@ -309,11 +318,13 @@
 
 {{ define "lfr_pages" }}{{ if eq . 1 }}{{ trans "AUDIT_PAGE_AFFECTED_ONE" }}{{ else }}{{ trans "AUDIT_PAGES_AFFECTED" . }}{{ end }}{{ end }}
 
+{{ define "lfr_list" }}<ul class="lfr-list">{{ range . }}<li><span class="lfr-url">{{ .URL }}</span>{{ if .Status }}<span class="lfr-status">{{ .Status }}</span>{{ end }}{{ if .From }}<span class="lfr-from">{{ trans "AUDIT_LIST_FROM" }}</span><ul class="lfr-sub">{{ range .From }}<li>{{ . }}</li>{{ end }}{{ if .FromMore }}<li>{{ trans "AUDIT_LIST_MORE" .FromMore }}</li>{{ end }}</ul>{{ end }}{{ if .Items }}<ul class="lfr-sub">{{ range .Items }}<li>{{ . }}</li>{{ end }}{{ if .ItemsMore }}<li>{{ trans "AUDIT_LIST_MORE" .ItemsMore }}</li>{{ end }}</ul>{{ end }}</li>{{ end }}</ul>{{ end }}
+
 {{ define "lfr_issues" }}
 <ul>
 	{{ range . }}
 	<li><details class="lfr-issue"><summary><span class="name">{{ trans .Type }}</span><span class="lfr-bar"><i style="width: {{ .Pct }}%"></i></span><span class="count">{{ template "lfr_pages" .Pages }}</span></summary>
-		<div class="body"><p>{{ trans (print .Type "_DESC") }}</p>{{ if .Examples }}<ul>{{ range .Examples }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}</div></details></li>
+		<div class="body"><p>{{ trans (print .Type "_DESC") }}</p>{{ if .Rows }}{{ template "lfr_list" .Rows }}{{ end }}</div></details></li>
 	{{ end }}
 </ul>
 {{ end }}
@@ -392,6 +403,7 @@
 				{{ if .Impact }}<p>{{ .Impact }}</p>{{ else if eq .Source "technical" }}<p>{{ trans (print .Title "_DESC") }}</p>{{ end }}
 				{{ if .Action }}<div class="lfr-todo"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><p><strong>{{ trans "AUDIT_ACTION" }}</strong> {{ .Action }}</p></div>{{ end }}
 				{{ with index $.PriorityDetail .ID }}<details class="lfr-more"><summary>{{ trans "AUDIT_SHOW_DETAIL" }}</summary><p>{{ . }}</p></details>{{ end }}
+				{{ with index $.PriorityList .ID }}<details class="lfr-more"><summary>{{ trans "AUDIT_EXAMPLES" }}</summary>{{ template "lfr_list" . }}</details>{{ end }}
 			</div></li>
 			{{ end }}
 		</ol>
@@ -444,7 +456,7 @@
 				{{ if .Pages }}<p>{{ if eq .Pages 1 }}{{ trans "AUDIT_SD_PAGES_ONE" }}{{ else }}{{ trans "AUDIT_SD_PAGES" .Pages }}{{ end }}{{ if .ErrorPages }} {{ trans "AUDIT_SD_ERROR_PAGES" .ErrorPages }}{{ end }}</p>{{ else }}<p>{{ trans "AUDIT_SD_ABSENT" }}</p>{{ end }}
 				{{ if .Problems }}
 				<details class="lfr-more"><summary>{{ trans "AUDIT_SD_PROBLEMS" }} ({{ len .Problems }})</summary>
-					<ul class="lfr-rows">{{ range .Problems }}<li><span>{{ trans (print "AUDIT_SD_T_" .Type) }} : {{ if eq .Kind "few_items" }}{{ trans "AUDIT_SD_FEW_ITEMS" }}{{ else }}{{ trans (print "AUDIT_SD_K_" .Kind) }} {{ trans (print "AUDIT_SD_F_" .Field) }}{{ end }}{{ if not .Error }} {{ trans "AUDIT_SD_ADVISED" }}{{ end }}</span><span class="lfr-small">{{ template "lfr_pages" .Pages }}, {{ trans "AUDIT_EXAMPLE" }} {{ index .Examples 0 }}</span></li>{{ end }}</ul>
+					<ul class="lfr-rows">{{ range .Problems }}<li><span>{{ trans (print "AUDIT_SD_T_" .Type) }} : {{ if eq .Kind "few_items" }}{{ trans "AUDIT_SD_FEW_ITEMS" }}{{ else }}{{ trans (print "AUDIT_SD_K_" .Kind) }} {{ trans (print "AUDIT_SD_F_" .Field) }}{{ end }}{{ if not .Error }} {{ trans "AUDIT_SD_ADVISED" }}{{ end }}</span><span class="lfr-small">{{ template "lfr_pages" .Pages }}</span>{{ if .Examples }}<ul class="lfr-sub">{{ range .Examples }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}</li>{{ end }}</ul>
 				</details>
 				{{ else if .Examples }}
 				<details class="lfr-more"><summary>{{ trans "AUDIT_EXAMPLES" }}</summary><ul class="lfr-rows">{{ range .Examples }}<li><span>{{ . }}</span></li>{{ end }}</ul></details>
@@ -452,7 +464,7 @@
 			</article>
 			{{ end }}
 		</div>
-		{{ if .Unreadable }}<p class="lfr-small lfr-note">{{ trans "AUDIT_SD_UNREADABLE" .Unreadable }} {{ trans "AUDIT_EXAMPLE" }} {{ index .UnreadableExamples 0 }}</p>{{ end }}
+		{{ if .Unreadable }}<p class="lfr-small lfr-note">{{ trans "AUDIT_SD_UNREADABLE" .Unreadable }}</p>{{ if .UnreadableExamples }}<details class="lfr-more"><summary>{{ trans "AUDIT_EXAMPLES" }}</summary><ul class="lfr-sub">{{ range .UnreadableExamples }}<li>{{ . }}</li>{{ end }}</ul></details>{{ end }}{{ end }}
 	</section>
 	{{ end }}
 

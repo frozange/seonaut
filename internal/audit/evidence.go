@@ -526,6 +526,9 @@ func BuildEvidence(site SiteFacts, pages []PageFacts, issues []IssueSummary, iss
 		if len(is.Context) > 0 {
 			m["examples_explained"] = is.Context
 		}
+		if from := linkedFrom(is.List, 5, 3); len(from) > 0 {
+			m["examples_linked_from"] = from
+		}
 		measured = append(measured, m)
 	}
 	add("Technical issues measured by the crawler", measured)

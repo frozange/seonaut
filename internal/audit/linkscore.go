@@ -161,7 +161,7 @@ type LinkedPage struct {
 type LinkingReport struct {
 	Pages        int          `json:"pages"` // indexable pages scored
 	Top          []LinkedPage `json:"top"`
-	Weak         []LinkedPage `json:"weak"`       // examples, product and key pages first
+	Weak         []LinkedPage `json:"weak"`       // every one, product and key pages first
 	WeakCount    int          `json:"weak_count"` // indexable pages linked from one page or none
 	Orphans      int          `json:"orphans"`    // indexable pages no other page links to (sitemap only)
 	Deep         int          `json:"deep"`       // indexable pages four clicks or more from the home page
@@ -231,8 +231,8 @@ func BuildLinking(pages []*PageSignal, home string, important map[string]bool) *
 		return weak[i].Score < weak[j].Score
 	})
 	sort.SliceStable(deep, func(i, j int) bool { return deep[i].Depth > deep[j].Depth })
-	rep.Weak = firstPages(weak, 8)
-	rep.DeepExamples = firstPages(deep, 5)
+	rep.Weak = firstPages(weak, maxListed)
+	rep.DeepExamples = firstPages(deep, maxListed)
 	return rep
 }
 

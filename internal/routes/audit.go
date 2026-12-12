@@ -206,22 +206,24 @@ type reportView struct {
 	CopyInPriorities, ContentInPriorities int
 	// PriorityDetail holds the analysis of a criterion shown as a priority.
 	PriorityDetail map[string]string
-	HasAI          bool
-	ContactURL     string
-	SampleNote     bool
-	Copywriting    []audit.Criterion
-	Content        []audit.Criterion
-	CopyMix        ratingMix
-	ContentMix     ratingMix
-	Levels         []levelCount
-	Queries        []queryRow
-	Dropped        []queryRow // target searches Google Suggest does not know
-	Checked        bool       // target searches were checked against Google Suggest
-	Speed          *speedView
-	Structured     *sdView
-	Linking        *linkingView
-	Dups           *dupView
-	Pop            *popView
+	// PriorityList holds, by priority ID, every page the priority concerns.
+	PriorityList map[string][]listRow
+	HasAI        bool
+	ContactURL   string
+	SampleNote   bool
+	Copywriting  []audit.Criterion
+	Content      []audit.Criterion
+	CopyMix      ratingMix
+	ContentMix   ratingMix
+	Levels       []levelCount
+	Queries      []queryRow
+	Dropped      []queryRow // target searches Google Suggest does not know
+	Checked      bool       // target searches were checked against Google Suggest
+	Speed        *speedView
+	Structured   *sdView
+	Linking      *linkingView
+	Dups         *dupView
+	Pop          *popView
 }
 
 type scoreCard struct {
@@ -246,7 +248,8 @@ type levelCount struct {
 // issueRow is an issue type with the share of read pages it touches.
 type issueRow struct {
 	audit.IssueSummary
-	Pct int // bar length: pages concerned out of pages read, at least visible
+	Pct  int       // bar length: pages concerned out of pages read, at least visible
+	Rows []listRow // every address concerned
 }
 
 // queryRow is a target query with a short page path and its alignment step.
@@ -300,7 +303,7 @@ func newIssueRows(list []audit.IssueSummary, read int) []issueRow {
 		if pct > 100 {
 			pct = 100
 		}
-		rows = append(rows, issueRow{IssueSummary: is, Pct: pct})
+		rows = append(rows, issueRow{IssueSummary: is, Pct: pct, Rows: issueListRows(is)})
 	}
 	return rows
 }
@@ -403,6 +406,7 @@ func newReportView(a *audit.Audit, lang string, embed bool) *reportView {
 	v.Alerts = newIssueRows(alerts, read)
 	v.Warnings = newIssueRows(warnings, read)
 	v.Hygiene = newIssueRows(res.Hygiene, read)
+	v.PriorityList = priorityLists(res)
 	v.IssueTypes = len(res.Issues)
 
 	counts := map[int]int{}

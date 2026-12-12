@@ -44,6 +44,8 @@ type SDFamily struct {
 	WarningPages int         `json:"warning_pages"`
 	Problems     []SDProblem `json:"problems,omitempty"`
 	Examples     []string    `json:"examples,omitempty"`
+	// ErrorList lists every page whose markup of this family has an error.
+	ErrorList []string `json:"error_list,omitempty"`
 }
 
 // SDProblem is one field problem and the pages it touches.
@@ -73,7 +75,7 @@ func BuildStructured(pages []*PageSignal) *StructuredReport {
 		rep.PagesRead++
 		if p.BadJSONLD > 0 {
 			rep.Unreadable++
-			if len(rep.UnreadableExamples) < 5 {
+			if len(rep.UnreadableExamples) < maxListed {
 				rep.UnreadableExamples = append(rep.UnreadableExamples, p.URL)
 			}
 		}
@@ -113,6 +115,9 @@ func BuildStructured(pages []*PageSignal) *StructuredReport {
 			}
 			if st.err {
 				f.ErrorPages++
+				if len(f.ErrorList) < maxListed {
+					f.ErrorList = append(f.ErrorList, p.URL)
+				}
 			} else if st.warn {
 				f.WarningPages++
 			}
@@ -123,7 +128,7 @@ func BuildStructured(pages []*PageSignal) *StructuredReport {
 					probs[k][is] = pr
 				}
 				pr.Pages++
-				if len(pr.Examples) < 3 {
+				if len(pr.Examples) < maxListed {
 					pr.Examples = append(pr.Examples, p.URL)
 				}
 			}
@@ -210,6 +215,9 @@ func MeasureEvidence(res *Result, evidence []EvidenceEntry) ([]EvidenceEntry, ma
 		weak := []string{}
 		for _, p := range l.Weak {
 			weak = append(weak, fmt.Sprintf("%s (linked from %d pages)", p.URL, p.Inlinks))
+			if len(weak) == 8 {
+				break
+			}
 		}
 		add("linking", "Internal links: how easily visitors and Google's crawler reach each page through the site's own links (LaFactory measure on a 0 to 100 scale, not a score Google uses)", map[string]interface{}{
 			"indexable_pages": l.Pages, "pages_easiest_to_reach": top,

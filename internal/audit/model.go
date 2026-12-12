@@ -93,6 +93,9 @@ type IssueSummary struct {
 	Context []string `json:"context,omitempty"`
 	// Langs holds the [page language, canonical language] pairs behind Context.
 	Langs [][2]string `json:"langs,omitempty"`
+	// List holds every address concerned, see IssuePage. Reports saved
+	// before 1.14.0 have none and show Examples.
+	List []IssuePage `json:"list,omitempty"`
 }
 
 // PageFacts describe a key page of the site, from the crawl and a fresh fetch.

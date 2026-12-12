@@ -193,7 +193,7 @@ type sdProblemView struct {
 	Kind     string // translation suffix of the problem
 	Error    bool
 	Pages    int
-	Examples []string
+	Examples []string // every page concerned
 }
 
 var keySafe = regexp.MustCompile(`[^A-Za-z0-9]+`)

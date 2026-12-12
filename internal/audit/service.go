@@ -300,6 +300,7 @@ func (s *Service) analyse(ctx context.Context, a *Audit, crawlID int64, signals 
 	if err != nil {
 		return nil, err
 	}
+	s.Reader.FillIssueLists(crawlID, issues)
 	for i := range pages {
 		max := 400
 		if i == 0 {
