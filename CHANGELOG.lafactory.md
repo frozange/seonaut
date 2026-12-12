@@ -3,6 +3,11 @@
 Fork de [StJudeWasHere/seonaut](https://github.com/StJudeWasHere/seonaut), servi sur
 `seo.lafactory.com`. Ce journal ne couvre que les ajouts du fork.
 
+## 1.14.2 - 2026-12-12
+
+- Le constat « Fichiers d'un autre serveur en erreur » se compte en fichiers
+  (« 21 fichiers concernés »), pas en pages.
+
 ## 1.14.1 - 2026-12-12
 
 - **Les fichiers d'un autre serveur ne sont plus des « pages en erreur ».**

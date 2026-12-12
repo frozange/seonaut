@@ -323,7 +323,7 @@
 {{ define "lfr_issues" }}
 <ul>
 	{{ range . }}
-	<li><details class="lfr-issue"><summary><span class="name">{{ trans .Type }}</span><span class="lfr-bar"><i style="width: {{ .Pct }}%"></i></span><span class="count">{{ template "lfr_pages" .Pages }}</span></summary>
+	<li><details class="lfr-issue"><summary><span class="name">{{ trans .Type }}</span><span class="lfr-bar"><i style="width: {{ .Pct }}%"></i></span><span class="count">{{ if eq .Type "AUDIT_THIRD_PARTY_FILE" }}{{ if eq .Pages 1 }}{{ trans "AUDIT_FILE_AFFECTED_ONE" }}{{ else }}{{ trans "AUDIT_FILES_AFFECTED" .Pages }}{{ end }}{{ else }}{{ template "lfr_pages" .Pages }}{{ end }}</span></summary>
 		<div class="body"><p>{{ trans (print .Type "_DESC") }}</p>{{ if .Rows }}{{ template "lfr_list" .Rows }}{{ end }}</div></details></li>
 	{{ end }}
 </ul>

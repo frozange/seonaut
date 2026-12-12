@@ -40,7 +40,7 @@ func TestFindingsListEveryPage(t *testing.T) {
 		t.Fatalf("untranslated key: %s", out[i:i+60])
 	}
 	for _, s := range []string{"https://ex.com/gone", "404", "https://ex.com/café", "410", "Lien présent sur :", "/blog/", "/menu/", "et 3 autres", "https://ex.com/orphan",
-		"Fichiers d&#39;un autre serveur en erreur", "Demandé par la feuille de style :", "https://fonts.googleapis.com/earlyaccess/a.css", "Feuille de style chargée par :", "/jp/"} {
+		"Fichiers d&#39;un autre serveur en erreur", "1 fichier concerné", "Demandé par la feuille de style :", "https://fonts.googleapis.com/earlyaccess/a.css", "Feuille de style chargée par :", "/jp/"} {
 		if !strings.Contains(out, s) {
 			t.Errorf("report misses %q", s)
 		}
