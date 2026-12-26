@@ -18,13 +18,16 @@ func TestSearchesKeepProperNames(t *testing.T) {
 	}
 	names := properNames(&audit.Result{AI: ai})
 	for in, want := range map[string]string{
-		"maison de champagne aÿ":  "maison de champagne Aÿ",
-		"acheter champagne deutz": "acheter champagne Deutz",
-		"cave paris":              "cave Paris",
-		"cave île-de-france":      "cave Île-de-France",
-		"piscine ecofinish":       "piscine ecoFINISH",
-		"contact cave":            "contact cave",
-		"agence PME":              "agence PME",
+		"maison de champagne aÿ":       "maison de champagne Aÿ",
+		"acheter champagne deutz":      "acheter champagne Deutz",
+		"cave paris":                   "cave Paris",
+		"cave île-de-france":           "cave Île-de-France",
+		"piscine ecofinish":            "piscine ecoFINISH",
+		"champagne house aÿ-champagne": "champagne house Aÿ-Champagne",
+		"cave paris-sur-mer":           "cave Paris-sur-Mer",
+		"cave-paris":                   "cave-paris",
+		"contact cave":                 "contact cave",
+		"agence PME":                   "agence PME",
 	} {
 		if got := withNames(in, names); got != want {
 			t.Errorf("%q: got %q, want %q", in, got, want)

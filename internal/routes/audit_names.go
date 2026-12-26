@@ -96,6 +96,30 @@ func withNames(query string, names map[string]string) string {
 		if n, ok := names[w]; ok {
 			return n
 		}
-		return w
+		return compoundName(w, names)
 	})
+}
+
+// linkingWord holds the words a place name keeps in lowercase.
+var linkingWord = map[string]bool{
+	"à": true, "au": true, "aux": true, "d": true, "de": true, "des": true, "du": true, "en": true, "et": true,
+	"l": true, "la": true, "le": true, "les": true, "lès": true, "sous": true, "sur": true,
+	"and": true, "by": true, "in": true, "of": true, "on": true, "the": true, "upon": true,
+}
+
+// compoundName writes a hyphenated name that opens with a known one, such as
+// the commune "Aÿ-Champagne". Linking words stay lowercase.
+func compoundName(w string, names map[string]string) string {
+	parts := strings.Split(w, "-")
+	first, ok := names[parts[0]]
+	if !ok || len(parts) == 1 {
+		return w
+	}
+	parts[0] = first
+	for i, p := range parts[1:] {
+		if r, size := utf8.DecodeRuneInString(p); !linkingWord[p] {
+			parts[i+1] = string(unicode.ToUpper(r)) + p[size:]
+		}
+	}
+	return strings.Join(parts, "-")
 }

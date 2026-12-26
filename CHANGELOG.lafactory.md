@@ -3,6 +3,10 @@
 Fork de [StJudeWasHere/seonaut](https://github.com/StJudeWasHere/seonaut), servi sur
 `seo.lafactory.com`. Ce journal ne couvre que les ajouts du fork.
 
+## 1.14.11 - 2026-12-26
+
+- Même règle pour un nom composé : « Aÿ-Champagne ».
+
 ## 1.14.10 - 2026-12-26
 
 - Recherches visées : les noms propres prennent leur majuscule (« maison de
