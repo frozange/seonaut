@@ -3,6 +3,10 @@
 Fork de [StJudeWasHere/seonaut](https://github.com/StJudeWasHere/seonaut), servi sur
 `seo.lafactory.com`. Ce journal ne couvre que les ajouts du fork.
 
+## 1.14.13 - 2026-12-26
+
+- « aujourd'hui » retrouve l'apostrophe que Google retire de ses suggestions.
+
 ## 1.14.12 - 2026-12-26
 
 - Pays et grandes villes avec leur majuscule dans les recherches (« France »),

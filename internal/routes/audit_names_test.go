@@ -26,6 +26,7 @@ func TestSearchesKeepProperNames(t *testing.T) {
 		"champagne house aÿ-champagne": "champagne house Aÿ-Champagne",
 		"cave paris-sur-mer":           "cave Paris-sur-Mer",
 		"buy champagne france":         "buy champagne France",
+		"vendanges deutz aujourd hui":  "vendanges Deutz aujourd'hui",
 		"cave-paris":                   "cave-paris",
 		"contact cave":                 "contact cave",
 		"agence PME":                   "agence PME",

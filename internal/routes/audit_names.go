@@ -94,10 +94,14 @@ func innerCapital(w string) bool {
 	return strings.IndexFunc(w[size:], unicode.IsUpper) >= 0
 }
 
+// lostApostrophe restores the apostrophe Google Suggest drops, in the words
+// that cannot be read any other way ("vitamine d avis" can).
+var lostApostrophe = strings.NewReplacer("aujourd hui", "aujourd'hui", "quelqu un", "quelqu'un", "presqu île", "presqu'île")
+
 // withNames writes the proper nouns of a search with their capitals. Words
 // that already carry one are left alone.
 func withNames(query string, names map[string]string) string {
-	return nameWord.ReplaceAllStringFunc(query, func(w string) string {
+	return nameWord.ReplaceAllStringFunc(lostApostrophe.Replace(query), func(w string) string {
 		if n, ok := names[w]; ok {
 			return n
 		}
