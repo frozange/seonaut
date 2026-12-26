@@ -3,6 +3,12 @@
 Fork de [StJudeWasHere/seonaut](https://github.com/StJudeWasHere/seonaut), servi sur
 `seo.lafactory.com`. Ce journal ne couvre que les ajouts du fork.
 
+## 1.14.8 - 2026-12-26
+
+- Autres espacements du rapport annulés par la feuille des pages du site : notes
+  sous les cartes (backlinks, rédaction, contenu), « Les principaux », contenu
+  des volets dépliés, titres du détail technique.
+
 ## 1.14.7 - 2026-12-26
 
 - Bloc « Que faire » collé au paragraphe du dessus dans les priorités : même
