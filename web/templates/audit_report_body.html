@@ -59,6 +59,9 @@
 	.lfr-info { --lfr-c: var(--lfr-info); } .lfr-none { --lfr-c: var(--lfr-muted); }
 	.lfr-chip { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lfr-c, #888) 45%, transparent); }
 	.lfr-chip svg { color: var(--lfr-c, #888); }
+	/* The gap under a card's chip belongs to the chip: the site's page sheet zeroes the margins of every title. */
+	.lfr-card > .lfr-chip:not(:last-child) { margin-bottom: 14px; }
+	.lfr-card > .lfr-chip + :is(h4, h5) { margin-top: 0; }
 
 	/* Hero: three gauges and the key figures. */
 	.lfr-hero { padding-top: 8px; }
@@ -105,7 +108,7 @@
 	.lfr-prio .lfr-card > .lfr-chip { margin-right: 56px; }
 	.lfr-prio .lfr-card > .lfr-todo { align-self: stretch; margin-top: auto; }
 	.lfr-prio .lfr-card > p:has(+ .lfr-todo) { margin-bottom: 16px; }
-	.lfr-prio h4 { margin: 12px 0 6px; }
+	.lfr-prio h4 { margin: 0 0 6px; }
 	.lfr-prio .lfr-meta { font-size: var(--lf-fs-small, 16px); color: var(--lfr-muted); margin-bottom: 12px; }
 	.lfr-todo { margin-top: 16px; padding: 14px 18px; border-radius: 12px; background: var(--lfr-panel-2); display: flex; gap: 12px; align-items: flex-start; }
 	.lfr-todo svg { width: 20px; height: 20px; flex: none; margin-top: 4px; color: var(--lfr-figure); }
@@ -116,7 +119,7 @@
 	.lfr-strengths svg { width: 24px; height: 24px; flex: none; color: var(--lfr-good); margin-top: 2px; }
 
 	/* Criteria */
-	.lfr-crit h5 { margin: 14px 0 10px; font-family: var(--lf-font-text, 'Barlow', sans-serif); font-weight: 600; }
+	.lfr-crit h5 { margin: 0 0 10px; font-family: var(--lf-font-text, 'Barlow', sans-serif); font-weight: 600; }
 	.lfr-crit .verdict { color: var(--lfr-strong); }
 	.lfr-more { margin-top: 12px; border-top: 1px solid var(--lfr-line); padding-top: 12px; }
 	.lfr-more > summary { cursor: pointer; font-size: var(--lf-fs-small, 16px); color: var(--lfr-muted); font-weight: 600; list-style: none; display: inline-flex; align-items: center; gap: 8px; }
@@ -316,6 +319,9 @@
 
 {{ define "lfr_pop_rows" }}<ul class="lfr-rows">{{ range . }}<li><span>{{ .Domain }}</span></li>{{ end }}</ul>{{ end }}
 
+{{/* A bare "/" or "/en" means nothing to a site owner: home pages are named. */}}
+{{ define "lfr_page_name" }}{{ if eq . "/" }}{{ trans "AUDIT_HOME_PAGE" }}{{ else if eq . "/en" "/en/" "/fr" "/fr/" "/de" "/de/" "/es" "/es/" "/it" "/it/" "/nl" "/nl/" "/pt" "/pt/" "/th" "/th/" }}{{ trans "AUDIT_HOME_PAGE" }} ({{ . }}){{ else }}{{ trans "AUDIT_QUERIES_PAGE" }} {{ . }}{{ end }}{{ end }}
+
 {{ define "lfr_pages" }}{{ if eq . 1 }}{{ trans "AUDIT_PAGE_AFFECTED_ONE" }}{{ else }}{{ trans "AUDIT_PAGES_AFFECTED" . }}{{ end }}{{ end }}
 
 {{ define "lfr_list" }}<ul class="lfr-list">{{ range . }}<li><span class="lfr-url">{{ .URL }}</span>{{ if .Status }}<span class="lfr-status">{{ .Status }}</span>{{ end }}{{ range .Also }}<br><span class="lfr-url">{{ . }}</span>{{ end }}{{ if .Sheets }}<span class="lfr-from">{{ trans "AUDIT_LIST_SHEET" }}</span><ul class="lfr-sub">{{ range .Sheets }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}{{ if .From }}<span class="lfr-from">{{ trans (or .FromKey "AUDIT_LIST_FROM") }}</span><ul class="lfr-sub">{{ range .From }}<li>{{ . }}</li>{{ end }}{{ if .FromMore }}<li>{{ trans "AUDIT_LIST_MORE" .FromMore }}</li>{{ end }}</ul>{{ end }}{{ if .Items }}<ul class="lfr-sub">{{ range .Items }}<li>{{ . }}</li>{{ end }}{{ if .ItemsMore }}<li>{{ trans "AUDIT_LIST_MORE" .ItemsMore }}</li>{{ end }}</ul>{{ end }}</li>{{ end }}</ul>{{ end }}
@@ -424,7 +430,7 @@
 		<div class="lfr-grid">
 			{{ range .Queries }}
 			<article class="lfr-card lfr-query {{ if eq .Step 3 }}lfr-good{{ else if eq .Step 2 }}lfr-mid{{ else }}lfr-low{{ end }}">
-				<p class="path">{{ trans "AUDIT_QUERIES_PAGE" }} {{ .Path }}</p>
+				<p class="path">{{ template "lfr_page_name" .Path }}</p>
 				<p class="q">{{ trans "AUDIT_Q_OPEN" }}{{ .Query }}{{ trans "AUDIT_Q_CLOSE" }}</p>
 				<div class="lfr-meter"><i class="on"></i><i{{ if ge .Step 2 }} class="on"{{ end }}></i><i{{ if ge .Step 3 }} class="on"{{ end }}></i><span>{{ trans "AUDIT_QUERIES_ALIGN" }}{{ trans "AUDIT_COLON" }} {{ trans (print "AUDIT_ALIGN_" .Alignment) }}</span></div>
 				{{ if .Google }}<p class="lfr-google"><span class="lfr-chip lfr-{{ .GoogleClass }}">{{ template "lfr_icon" .GoogleClass }}{{ trans (print "AUDIT_GOOGLE_" .Google) }}</span>{{ with .GoogleVariant }} {{ trans "AUDIT_Q_OPEN" }}{{ . }}{{ trans "AUDIT_Q_CLOSE" }}{{ end }}</p>{{ end }}

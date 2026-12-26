@@ -91,3 +91,25 @@ func TestEnglishReportHasEnglishTypography(t *testing.T) {
 		t.Error("searches are not quoted the English way")
 	}
 }
+
+// A home page is named on its search card: "Page /" and "Page /en" mean
+// nothing to the owner of the site.
+func TestQueryCardsNameHomePages(t *testing.T) {
+	res := lotAResult()
+	res.AI.TargetQueries = []audit.TargetQuery{
+		{Page: "https://ex.com/", Query: "q1", Alignment: "good"},
+		{Page: "https://ex.com/en", Query: "q2", Alignment: "good"},
+		{Page: "https://ex.com/journal", Query: "q3", Alignment: "good"},
+	}
+	a := &audit.Audit{URL: "https://ex.com/", Lang: "fr", Result: res}
+	out := renderFR(t, "audit_fragment", &fragmentView{Report: newReportView(a, "fr", true)})
+	for _, want := range []string{
+		`<p class="path">Page d&#39;accueil</p>`,
+		`<p class="path">Page d&#39;accueil (/en)</p>`,
+		`<p class="path">Page /journal</p>`,
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("missing %s", want)
+		}
+	}
+}

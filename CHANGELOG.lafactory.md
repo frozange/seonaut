@@ -3,6 +3,16 @@
 Fork de [StJudeWasHere/seonaut](https://github.com/StJudeWasHere/seonaut), servi sur
 `seo.lafactory.com`. Ce journal ne couvre que les ajouts du fork.
 
+## 1.14.6 - 2026-12-26
+
+- **Badge collé au titre dans les cartes** (« À corriger d'abord » contre le
+  titre de la priorité) : la feuille des pages du site met à zéro la marge de
+  tous les titres. L'espace est maintenant porté par le badge (14 px), dans
+  toutes les cartes du rapport.
+- **« Page / » et « Page /en »** dans « La recherche que chaque page devrait
+  viser » : « Page d'accueil » et « Page d'accueil (/en) ». Test :
+  `TestQueryCardsNameHomePages`.
+
 ## 1.14.5 - 2026-12-12
 
 - **Typographie du rapport anglais** : le gabarit écrivait en dur « Match :
