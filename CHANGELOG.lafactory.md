@@ -3,6 +3,11 @@
 Fork de [StJudeWasHere/seonaut](https://github.com/StJudeWasHere/seonaut), servi sur
 `seo.lafactory.com`. Ce journal ne couvre que les ajouts du fork.
 
+## 1.14.12 - 2026-12-26
+
+- Pays et grandes villes avec leur majuscule dans les recherches (« France »),
+  même quand le rapport ne les cite pas.
+
 ## 1.14.11 - 2026-12-26
 
 - Même règle pour un nom composé : « Aÿ-Champagne ».

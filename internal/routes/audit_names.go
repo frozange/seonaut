@@ -60,6 +60,11 @@ func properNames(res *audit.Result) map[string]string {
 		}
 	}
 	names := map[string]string{}
+	for _, p := range placeNames {
+		if l := strings.ToLower(p); !lower[l] {
+			names[l] = p
+		}
+	}
 	for w, n := range count {
 		l := strings.ToLower(w)
 		if lower[l] || (!known[l] && !innerCapital(w)) {
@@ -99,6 +104,13 @@ func withNames(query string, names map[string]string) string {
 		return compoundName(w, names)
 	})
 }
+
+// placeNames are places people add to a search, which the report may never
+// name. Places that are also common words ("nice", "china") are left out.
+var placeNames = strings.Fields("France Paris Lyon Marseille Bordeaux Toulouse Nantes Lille Strasbourg Montpellier Rennes " +
+	"Bruxelles Belgique Suisse Luxembourg Canada Québec Europe Allemagne Espagne Italie Maroc Tunisie Thaïlande " +
+	"London England Scotland Ireland Germany Spain Italy Belgium Switzerland Netherlands Portugal India Australia " +
+	"Singapore Thailand Bangkok Dubai USA UK")
 
 // linkingWord holds the words a place name keeps in lowercase.
 var linkingWord = map[string]bool{
