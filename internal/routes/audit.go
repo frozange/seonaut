@@ -340,7 +340,14 @@ func pagePath(raw string) string {
 	return p
 }
 
-func newQueryRow(q audit.TargetQuery) queryRow {
+func newQueryRow(q audit.TargetQuery, names map[string]string) queryRow {
+	q.Query = withNames(q.Query, names)
+	q.GoogleVariant = withNames(q.GoogleVariant, names)
+	related := make([]string, len(q.GoogleRelated))
+	for i, r := range q.GoogleRelated {
+		related[i] = withNames(r, names)
+	}
+	q.GoogleRelated = related
 	step := 1
 	switch q.Alignment {
 	case "good":
@@ -462,11 +469,12 @@ func newReportView(a *audit.Audit, lang string, embed bool) *reportView {
 		}
 		v.CopyMix = newRatingMix(allCopy)
 		v.ContentMix = newRatingMix(allContent)
+		names := properNames(a.Result)
 		for _, q := range res.AI.TargetQueries {
-			v.Queries = append(v.Queries, newQueryRow(q))
+			v.Queries = append(v.Queries, newQueryRow(q, names))
 		}
 		for _, q := range res.AI.DroppedQueries {
-			v.Dropped = append(v.Dropped, newQueryRow(q))
+			v.Dropped = append(v.Dropped, newQueryRow(q, names))
 		}
 		v.Checked = res.AI.QueriesChecked
 	}

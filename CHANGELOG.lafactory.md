@@ -3,6 +3,12 @@
 Fork de [StJudeWasHere/seonaut](https://github.com/StJudeWasHere/seonaut), servi sur
 `seo.lafactory.com`. Ce journal ne couvre que les ajouts du fork.
 
+## 1.14.10 - 2026-12-26
+
+- Recherches visées : les noms propres prennent leur majuscule (« maison de
+  champagne Aÿ », « acheter champagne Deutz »), à partir de la marque et de la
+  zone de l'entreprise telles que le rapport les écrit.
+
 ## 1.14.9 - 2026-12-26
 
 - Détail technique : espace entre l'explication et la première adresse, et plus
