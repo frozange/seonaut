@@ -3,6 +3,12 @@
 Fork de [StJudeWasHere/seonaut](https://github.com/StJudeWasHere/seonaut), servi sur
 `seo.lafactory.com`. Ce journal ne couvre que les ajouts du fork.
 
+## 1.14.9 - 2026-12-26
+
+- Détail technique : espace entre l'explication et la première adresse, et plus
+  de mots coupés au milieu sur mobile (seules les adresses trop longues passent
+  à la ligne).
+
 ## 1.14.8 - 2026-12-26
 
 - Autres espacements du rapport annulés par la feuille des pages du site : notes
