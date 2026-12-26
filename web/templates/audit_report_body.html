@@ -107,7 +107,7 @@
 		font-family: var(--lf-font-title, 'Playfair Display', Georgia, serif); font-size: var(--lf-fs-h3, 26px); color: var(--lfr-muted); line-height: 1; }
 	.lfr-prio .lfr-card > .lfr-chip { margin-right: 56px; }
 	.lfr-prio .lfr-card > .lfr-todo { align-self: stretch; margin-top: auto; }
-	.lfr-prio .lfr-card > p:has(+ .lfr-todo) { margin-bottom: 16px; }
+	.lfr-prio .lfr-card > p:has(+ .lfr-todo) { margin-bottom: 16px !important; } /* the site's page sheet zeroes paragraph margins */
 	.lfr-prio h4 { margin: 0 0 6px; }
 	.lfr-prio .lfr-meta { font-size: var(--lf-fs-small, 16px); color: var(--lfr-muted); margin-bottom: 12px; }
 	.lfr-todo { margin-top: 16px; padding: 14px 18px; border-radius: 12px; background: var(--lfr-panel-2); display: flex; gap: 12px; align-items: flex-start; }

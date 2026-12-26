@@ -3,6 +3,11 @@
 Fork de [StJudeWasHere/seonaut](https://github.com/StJudeWasHere/seonaut), servi sur
 `seo.lafactory.com`. Ce journal ne couvre que les ajouts du fork.
 
+## 1.14.7 - 2026-12-26
+
+- Bloc « Que faire » collé au paragraphe du dessus dans les priorités : même
+  cause que 1.14.6, les 16 px reviennent.
+
 ## 1.14.6 - 2026-12-26
 
 - **Badge collé au titre dans les cartes** (« À corriger d'abord » contre le
